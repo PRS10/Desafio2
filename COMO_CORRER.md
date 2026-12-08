@@ -32,7 +32,7 @@ docker compose run --rm --entrypoint python modelo src/ablation.py D   # um scri
 
 - **Memória:** no Docker Desktop, em *Settings → Resources*, dar **pelo menos 6 GB** ao Docker. Com menos, o treino é interrompido (`exit code 137`, "Killed").
 - **Figuras:** a imagem não tem LaTeX, por isso o `explain.py` e o `plot_dataset.py` usam a fonte normal do matplotlib. Para as figuras finais do artigo, correr esses dois scripts com o `.venv` num computador com LaTeX.
-- **Números:** entre Mac e Linux, o LightGBM pode diferir na 3.ª–4.ª casa decimal. É normal.
+- **Tempo e números (testado):** o modo `rapido` demorou ~33 min no Docker de um Mac com 8 CPUs e 7,7 GB (~25 min com o `.venv`). Os três modelos escolhidos deram os mesmos resultados do que no Mac (diferença máxima de PR-AUC: 0,0004). Num modelo não escolhido (RF a 48 h), o Brier do Platt e o da isotónica ficaram quase empatados e a escolha trocou; isso mexe a 3.ª casa decimal. É normal.
 - **Linux:** para os ficheiros gerados não ficarem do utilizador root, acrescentar `--user $(id -u):$(id -g)` ao `docker compose run`.
 - **Notebook:** continua a abrir-se com o `.venv` (é mais simples). No Docker é preciso a extensão *Dev Containers* do VS Code.
 
