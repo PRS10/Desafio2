@@ -1,0 +1,236 @@
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amssymb}
+\usepackage{hyperref}
+\usepackage{color}
+\renewcommand\UrlFont{\color{blue}\rmfamily}
+
+\begin{document}
+
+\title{From Failure Prediction to Maintenance Planning:\\Machine Learning and Optimisation for Predictive Maintenance}
+\titlerunning{From Failure Prediction to Maintenance Planning}
+
+\author{Ana Peixoto \and Diogo Teixeira \and Hugo Cruz \and Joana Pinto \and Joel Carvalho \and Pedro Silva}
+\authorrunning{A. Peixoto et al.}
+\institute{Instituto Superior de Engenharia do Porto (ISEP), Polit\'ecnico do Porto, Porto, Portugal\\
+\email{\{1171196,1180893,1980186,1261957,1030799,1260444\}@isep.ipp.pt}}
+
+\maketitle
+
+\begin{abstract}
+% TODO (150--250 words): problem, approach (ML prediction + planning), dataset, main results.
+\keywords{Predictive maintenance \and Failure prediction \and Machine learning \and Maintenance scheduling \and Optimisation}
+\end{abstract}
+
+% Page budget (12 pages incl. references):
+% 1 Intro ~1 | 2 Related work ~2.5 | 3 Data & prediction ~2.5 | 4 Planning ~2 | 5 Results ~2 | 6 Conclusion ~0.5 | Refs ~1.5
+
+\section{Introduction}
+
+Unexpected equipment failures stop production and trigger costly emergency repairs. Preventive maintenance at fixed intervals avoids many failures but replaces healthy components and misses those that degrade faster than expected; predictive maintenance instead intervenes when monitoring data indicate that a failure is likely~\cite{huang2024}.
+
+Anticipating a failure is only half of the problem: a ranking of machines by risk does not say which ones to repair, when, or by whom when technicians and time are limited. Machine learning research focuses mostly on prediction accuracy~\cite{polverino2023,wu2024} and operations research on scheduling under given failure models~\cite{pilar2023,einabadi2023}. Works that couple the two mostly build on remaining useful life (RUL) estimates~\cite{wei2026,danach2026,he2023}, whereas many plants only log sensor readings, error codes, replacements and failures, and prognostic metrics usually account only implicitly for the decisions they support~\cite{kamariotis2024}.
+
+This paper combines both. On the Microsoft Azure Predictive Maintenance dataset~\cite{azurepdm}, supervised classifiers estimate, for each machine and hour, the probability of a failure within 24, 48 and 72~h; the planning component then decides which interventions to prioritise, when to execute them and which technician performs each one. Maintenance costs, task durations and technician availability are not in the dataset and are defined in simulated scenarios.
+The main contributions are:
+\begin{itemize}
+\item a failure prediction pipeline for 24, 48 and 72~h horizons built from heterogeneous logs, with calibrated probabilities and chronological validation that controls leakage from post-failure maintenance records;
+\item a planning approach that prioritises interventions with AHP and TOPSIS, assigns technicians as an assignment problem and schedules them with a genetic algorithm compared against tabu search, without RUL labels, reporting the main factors behind each intervention;
+\item an evaluation of the whole pipeline, including periodic replanning, against periodic and risk-based maintenance policies.
+\end{itemize}
+
+
+\section{Related Work}
+\label{sec:related}
+
+Prognostics and health management (PHM) for predictive maintenance combines knowledge-based and data-driven approaches to assess degradation and anticipate failures~\cite{huang2024}. Following the scope of this work, we review (i) data-driven failure prediction, (ii) maintenance planning and optimisation, and (iii) frameworks that couple both.
+
+\subsection{Data-Driven Failure Prediction}
+
+Machine learning (ML) is now the dominant tool for industrial diagnosis and prognosis~\cite{polverino2023}, and deep architectures with transfer learning and uncertainty quantification lead RUL estimation~\cite{wu2024}. RUL regression and fault classification have also been applied to the same equipment~\cite{li2025}. When failures are logged as events rather than run-to-failure trajectories, classifying an imminent failure is the natural formulation, and logistic regression, random forest and XGBoost have been compared on such tabular indicators~\cite{grzelak2026}.
+
+Two practical issues recur. Errors have asymmetric costs and explanations must be trusted by maintenance staff: on a synthetic benchmark, cost-derived class weighting did not significantly reduce total cost and SHAP and LIME agreed only moderately~\cite{obeten2026}. Temporal rigour also matters: jointly optimising the labelling window and using forward-chaining validation improves macro-F1~\cite{alali2026}, whereas random splits and features that leak future information inflate results.
+
+\subsection{Maintenance Planning and Optimisation}
+
+Exact methods remain the reference for maintenance scheduling, e.g.\ mixed-integer linear programming (MILP) for repairs with limited mechanics and resources~\cite{pilar2023}. Assigning technicians to interventions is an assignment problem, solved over multiple shifts with skill and availability constraints~\cite{tusar2024} or with genetic algorithms combined with dispatching rules~\cite{sukmana2026}. In dynamic settings, Einabadi et al.~\cite{einabadi2023} plan predictive and preventive actions for multiple machines and components considering failure risk, opportunistic grouping and staff availability, and Ruiz-Rodr\'iguez et al.~\cite{ruizrodriguez2024} compare reinforcement learning (RL), a genetic-algorithm simheuristic and dispatching rules under uncertain failures and repair times. When the budget does not allow every intervention, Karar et al.~\cite{karar2024} weight risks with AHP and select interventions with a knapsack model, and Alves et al.~\cite{alves2024} aggregate multicriteria methods (AHP, TOPSIS, VIKOR, among others) to rank maintenance plans.
+
+
+\subsection{Integrating Prediction and Planning}
+
+Table~\ref{tab:integration} summarises works that couple degradation or failure estimates with a maintenance decision model. Most follow a predict-then-optimise pipeline based on RUL, feeding estimates from CNN-SVR~\cite{wei2026}, deep learning~\cite{wang2025} or a deterministic wear model~\cite{zhang2025} into scheduling, MILP or rolling-horizon MILP models. The closest to ours, Danach et al.~\cite{danach2026}, combine gradient-boosted RUL regression and short-horizon failure classification with an MILP in which RUL quantiles, calibrated probabilities and SHAP attributions shape deadlines and risk penalties. Uncertainty is handled with chance constraints over stochastic RUL~\cite{he2023}, distributionally robust optimisation~\cite{rozas2026} or deep RL over probabilistic forecasts~\cite{zeng2026}, and Kamariotis et al.~\cite{kamariotis2024} argue that prognostic models should be judged by the quality of the decisions they enable.
+
+\begin{table}[t]
+\centering
+\caption{Works coupling failure prediction with maintenance decisions (Unc.: prediction uncertainty used in the decision; XAI: explainability).}
+\label{tab:integration}
+\scriptsize
+\begin{tabular}{@{}lllcc@{}}
+\toprule
+Ref. & Prediction model & Decision model & Unc. & XAI \\
+\midrule
+\cite{wei2026}     & CNN-SVR (RUL)               & Closed-loop production/maint.\ scheduling & -- & -- \\
+\cite{wang2025}    & Deep learning (RUL)         & MILP + hybrid metaheuristic               & -- & -- \\
+\cite{zhang2025}   & Deterministic wear model (RUL) & Rolling-horizon MILP                   & -- & -- \\
+\cite{danach2026}  & Gradient boosting (RUL, failure prob.) & MILP                   & \checkmark & \checkmark \\
+\cite{he2023}      & Stochastic RUL              & Chance-constrained MILP                   & \checkmark & -- \\
+\cite{rozas2026}   & Sensor-based prognostics    & Distributionally robust MILP              & \checkmark & -- \\
+\cite{zeng2026}    & Probabilistic Transformer   & Deep RL (PPO), group maintenance          & \checkmark & -- \\
+% TODO: add "This work" row once the models are chosen, e.g.
+% This work & LR / RF / boosting (P(failure in 24/48/72 h)) & AHP+TOPSIS, assignment, GA vs tabu & ? & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three gaps emerge. (i) Integrated frameworks rely on RUL: only~\cite{danach2026} also uses a failure-window classifier, and it still sets deadlines from RUL, so planning from failure-window probabilities alone, for plants that only log telemetry, errors, replacements and failures, is less explored. (ii) Explainability rarely reaches the plan, although planners need to know why a machine was prioritised. (iii) Prognostic metrics usually account only implicitly for the decisions they support~\cite{kamariotis2024}. We address these gaps by turning calibrated failure-window probabilities into a cost-based plan without RUL labels, reporting with each intervention the SHAP factors behind its predicted risk (model behaviour, not causal relations), and evaluating the pipeline with both predictive and planning metrics.
+
+\section{Data and Failure Prediction}
+\label{sec:prediction}
+\subsection{Dataset and Prediction Task}
+
+The dataset~\cite{azurepdm} covers 100 machines in 2015 (Fig.~\ref{fig:dataset}): 876\,100 hourly telemetry records of voltage, rotation, pressure and vibration, 3\,919 error events of five types, 3\,286 component replacements (from June 2014), 761 failures of four component types, and the model and age (0--20 years) of each machine. The files are joined by machine and timestamp, and at each decision instant~$t$ only observations up to~$t$ are used. The label for horizon $H\in\{24,48,72\}$~h is $y_H(t)=1$ if the machine fails in $(t,t+H]$ (1.93\%, 3.85\% and 5.77\% positives) and is undefined in the last $H$ hours of the series. Since 42 failures share machine and hour with another one, component-level labels are multi-label. Leakage must be avoided: 743 of the 761 failures have a replacement of the same component at the same hour (the corrective repair), so replacement features use records up to~$t$ only and preventive replacements are those not coinciding with a failure (2\,543).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/dataset.pdf}
+\caption{Machine 99 in March--April 2015: hourly telemetry (one of four sensors) and its 24~h mean, error events, preventive replacements and failures per component (dashed lines), and the resulting labels. Each failure follows an error of the matching type 24~h earlier (Sect.~\ref{sec:results}).}
+\label{fig:dataset}
+\end{figure}
+
+
+\subsection{Preprocessing}
+
+Table~\ref{tab:prep} summarises the five preprocessing steps; only the choices it does not justify are discussed here. Cleaning and imputation are minimal because the data have no missing values, duplicates or gaps, and extreme sensor values are kept because they are the signal that precedes failures.
+
+
+As recommended by maintenance experts, features describe how each signal evolves. For each sensor and the last $x=8$~h and $3x=24$~h: mean, minimum, maximum, standard deviation, range and least-squares slope, the change of the mean between the two windows and of the minimum and maximum relative to the previous window, and the mean and standard deviation of the 8~h statistics. Event features cover errors (counts in 8 and 24~h, in total and per type), hours since the last error, failure and threshold exceedance (95th/5th percentile of the training period), cumulative failures per component, hours since the last replacement of each component and preventive replacements in 30 days, giving 100 features. The 24~h sensor means separate the classes 2.3 to 3.3 times better than raw readings (standardised mean difference of $-1.61$ against $-0.55$ for rotation), whereas standard deviations hardly differ: failures are preceded by a shift in signal level, not by more oscillation. SMOTE~\cite{chawla2002smote} resamples the minority class to 25\% of the majority, inside each pipeline and on training data only.
+
+PCA is discarded because it lowers PR-AUC and makes explanations unreadable for technicians. A random stratified split is not used because consecutive hours share overlapping windows, which would place almost identical rows in training and test; the chronological blocks (training January to August, validation September and October, test November and December) have similar positive rates (1.8--2.0\% for $H=24$) and are separated by $H$-hour gaps so that no label window crosses a boundary. Tree-based models are invariant to monotone scaling, so only LR is scaled.
+
+\begin{table}[t]
+\centering
+\caption{Preprocessing steps and validation PR-AUC of the alternatives tested ($H=24$~h).}
+\label{tab:prep}
+\scriptsize
+\begin{tabular}{@{}lp{5.2cm}p{4.2cm}@{}}
+\toprule
+Step & Applied & Alternatives (val.\ PR-AUC) \\
+\midrule
+Preparation  & no imputation needed; first 30~h dropped; one-hot model; event counts & -- \\
+Augmentation & 100 window and event features; SMOTE on training data & LR: SMOTE 0.881 vs.\ class weights 0.862; LightGBM: 0.9992 vs.\ 0.9983 \\
+Reduction    & correlation filter ($|r|>0.95$): 100 $\rightarrow$ 96 features & LR + PCA (59 comp.): 0.846 \\
+Splitting    & chronological train/val./test with $H$-h gaps; forward-chaining CV (3 time folds) & random stratified split rejected (overlapping windows) \\
+Scaling      & standardisation (LR only) & min--max: 0.862 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Models and Evaluation}
+
+Following the plan of increasing complexity, we compare logistic regression (LR) as an interpretable baseline, random forest (RF; 200 trees, minimum leaf size 20) and LightGBM (400 trees, 63 leaves, learning rate 0.05). For each horizon, the model with the best PR-AUC in forward-chaining cross-validation on the training block (three consecutive time folds, each preceded by an $H$-hour gap) is retained, its probabilities are calibrated with isotonic regression on the validation block, and the alert threshold is set on the same block to maximise F1. A rule without learning serves as reference (R1: number of errors in the last 24~h, threshold set on validation). Because positives are rare, models are compared with the area under the precision--recall curve (PR-AUC), precision, recall, F1 and the Brier score for calibration. Two event-level measures are added: the share of test failures with at least one alert in the $H$ hours before them, and the median lead time of the first alert. Global and local explanations are obtained with SHAP (TreeExplainer) on a balanced sample of 1\,000 test hours.
+
+\section{Maintenance Planning Model}
+\label{sec:planning}
+% TODO (PLNTDIA), only methods from the course slides:
+% 4.1 Scenario: simulated costs, task durations, technicians, availability, criticality (documented).
+% 4.2 Prioritisation: AHP weights (Saaty scale, consistency ratio) + TOPSIS ranking of candidate
+%     interventions (predicted risk, criticality, cost of not intervening, duration, cost);
+%     avoid double counting risk when expected cost already includes the probability.
+% 4.3 Technician assignment: binary assignment model, availability and eligibility constraints;
+%     describe adaptations for different durations / several periods.
+% 4.4 Scheduling: genetic algorithm (encoding, fitness = intervention cost + risk + delay
+%     penalties, selection, crossover, mutation, elitism, repair); tabu search as comparison
+%     (swap/shift neighbourhoods, tabu list); simulated annealing optional.
+% 4.5 Integration: use the probability of the horizon matching each intervention (24/48/72 h are
+%     not independent); periodic replanning with updated predictions.
+
+\section{Results and Discussion}
+\label{sec:results}
+\subsection{Failure Prediction}
+
+Table~\ref{tab:e1} reports test results. The tree ensembles clearly outperform the linear baseline, and the gap widens with the horizon: LR falls from 0.856 PR-AUC at 24~h to 0.428 at 72~h, whereas RF and LightGBM retain 0.78--0.81. Calibrated probabilities have low Brier scores, and every model raises at least one alert before nearly all test failures.
+
+\begin{table}[t]
+\centering
+\caption{Test results (November--December). $\star$: model selected by cross-validation. Lead: median hours between the first alert and the failure.}
+\label{tab:e1}
+\scriptsize
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+$H$ & Model & PR-AUC & Precision & Recall & F1 & Brier & Lead (h) \\
+\midrule
+24 h & LR         & 0.856 & 0.77 & 0.95 & 0.85 & 0.004 & 24 \\
+     & RF$\star$  & 0.996 & 0.98 & 1.00 & 0.99 & 0.000 & 24 \\
+     & LightGBM   & 0.999 & 0.97 & 1.00 & 0.99 & 0.000 & 24 \\
+     & R1 (errors) & 0.463 & 0.74 & 0.46 & 0.56 & -- & 24 \\
+\midrule
+48 h & LR         & 0.570 & 0.55 & 0.59 & 0.57 & 0.022 & 33 \\
+     & RF         & 0.933 & 0.87 & 0.88 & 0.87 & 0.007 & 44 \\
+     & LightGBM$\star$ & 0.955 & 0.88 & 0.90 & 0.89 & 0.006 & 46 \\
+     & R1 (errors) & 0.264 & 0.74 & 0.24 & 0.36 & -- & 24 \\
+\midrule
+72 h & LR         & 0.428 & 0.45 & 0.43 & 0.44 & 0.039 & 33 \\
+     & RF$\star$  & 0.808 & 0.78 & 0.66 & 0.72 & 0.021 & 45 \\
+     & LightGBM   & 0.777 & 0.65 & 0.74 & 0.69 & 0.023 & 58 \\
+     & R1 (errors) & 0.207 & 0.23 & 0.38 & 0.29 & -- & 24 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The near-perfect results at 24~h deserve caution. In this synthetic dataset, 743 of the 761 failures are preceded by an error exactly 24~h earlier, and the error type matches the failing component (error1 with comp1, error2 and error3 with comp2, error4 with comp3, error5 with comp4). Yet the error rule R1 alone reaches only 0.46 PR-AUC, so the models add much more than the artefact.
+
+Table~\ref{tab:ablation} compares input scenarios (LightGBM, same pipeline). At 24~h errors dominate: error features alone reach 0.80 and sensors alone 0.27. Removing past failures and replacements leaves 24~h unchanged, which also rules out leakage from corrective maintenance records. At 48 and 72~h the sensor windows ($-0.06$/$-0.11$) and the time since replacement ($-0.04$/$-0.05$) carry the prediction, while sensor extremes, past failures and machine data are redundant. Feature by feature, permutation importance on validation finds 7 features that never help (e.g.\ \texttt{failure\_8h}, \texttt{*\_range\_8h}); without them, or with only the 20 most important, the result is the same.
+
+\begin{table}[t]
+\centering
+\caption{Input scenarios: test PR-AUC of LightGBM (selection on validation).}
+\label{tab:ablation}
+\scriptsize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Scenario & 24 h & 48 h & 72 h \\
+\midrule
+All 96 features                 & 1.000 & 0.958 & 0.795 \\
+Without sensor windows          & 0.992 & 0.894 & 0.683 \\
+Without errors                  & 0.916 & 0.887 & 0.707 \\
+Without time since replacement  & 0.998 & 0.921 & 0.742 \\
+Without sensor extremes         & 0.999 & 0.956 & 0.790 \\
+Without past failures           & 0.999 & 0.961 & 0.794 \\
+Without machine (age, model)    & 1.000 & 0.959 & 0.794 \\
+Only sensors                    & 0.272 & 0.345 & 0.266 \\
+Only errors                     & 0.803 & 0.448 & 0.357 \\
+\midrule
+Top 20 features (permutation)   & 0.999 & 0.947 & 0.784 \\
+Without the 7 never-useful      & 1.000 & 0.957 & 0.793 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Beyond 48~h the prediction no longer reflects the machine's condition. The 24~h sensor means shift by 1.3--1.7 standard deviations in the last 36~h before a failure and by 0.48 at 36--48~h, but by less than 0.09 earlier. A sensors-only 72~h model raises alerts at 92\% of the hours in the last 36~h, 63\% at 36--48~h and 7--9\% at 48--72~h, the same rate as far from any failure (9\%). Extending the horizon lowers PR-AUC from 0.96 (48~h) to 0.80, 0.69 and 0.54 (72, 96 and 168~h), and what remains beyond 48~h comes from the time since replacement, i.e.\ component age, which a periodic policy already uses. Hence 48~h is the useful horizon for condition-based decisions, with a median lead of 44--46~h; 72~h results are reported for completeness.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.6\textwidth]{figures/shap_72h.pdf}
+\caption{SHAP values of the selected model for $H=72$~h (RF) on 1\,000 test hours; colour is the feature value.}
+\label{fig:shap}
+\end{figure}
+
+Figure~\ref{fig:shap} shows the SHAP explanation at 72~h. Time since the last replacement of each component dominates, followed by low mean rotation, recent errors, and high mean voltage and vibration; older machines are also at higher risk. Locally, the highest-risk machine on 1~December (machine 55, calibrated risk 0.99 at 24~h, which did fail) is explained by two errors in the last 24~h, a mean voltage of 194~V against a typical 171~V, and an error in the current hour. Such explanations accompany each intervention in the maintenance plan. Some effects of time since replacement are not monotone; since 86\% of the intervals between replacements are multiples of 15 days, part of this may reflect the data generator rather than physical wear.
+
+% E2 priorities: risk ranking vs TOPSIS (expected cost, criticality covered, weight sensitivity).
+% E3 optimisation: GA vs tabu search (total cost, feasibility, delays, runtime, variability
+%    over several seeds, same time limits), scenarios with different numbers of machines/technicians.
+% E4 dynamics: static plan vs periodic replanning (accumulated cost, delays, rescheduled tasks).
+% E5 full system: periodic vs risk vs risk+optimisation vs integrated (simulated costs, resources).
+% Limitations: synthetic data; simulated costs; historical evaluation is not counterfactual validation.
+
+\section{Conclusion}
+\label{sec:conclusion}
+% TODO: summary, contributions, future work.
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+
+\end{document}

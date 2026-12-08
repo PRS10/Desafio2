@@ -1,0 +1,215 @@
+--- part A
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  A {'scenario': 'all', 'H': 24, 'n features': 96, 'val PR-AUC': np.float64(0.9992), 'test PR-AUC': np.float64(0.9996), 'test positives %': np.float32(1.8534901), 'event recall': 1.0, 'median lead h': 24.0, 'fit s': 41}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  A {'scenario': 'without sensor windows', 'H': 24, 'n features': 40, 'val PR-AUC': np.float64(0.999), 'test PR-AUC': np.float64(0.9925), 'test positives %': np.float32(1.8534901), 'event recall': 1.0, 'median lead h': 24.0, 'fit s': 15}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  A {'scenario': 'without sensor extremes', 'H': 24, 'n features': 88, 'val PR-AUC': np.float64(0.9989), 'test PR-AUC': np.float64(0.9995), 'test positives %': np.float32(1.8534901), 'event recall': 1.0, 'median lead h': 24.0, 'fit s': 22}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  A {'scenario': 'without errors', 'H': 24, 'n features': 83, 'val PR-AUC': np.float64(0.9349), 'test PR-AUC': np.float64(0.9158), 'test positives %': np.float32(1.8534901), 'event recall': 0.9825, 'median lead h': 24.0, 'fit s': 117}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  A {'scenario': 'without past failures', 'H': 24, 'n features': 88, 'val PR-AUC': np.float64(0.9993), 'test PR-AUC': np.float64(0.9994), 'test positives %': np.float32(1.8534901), 'event recall': 1.0, 'median lead h': 24.0, 'fit s': 20}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  A {'scenario': 'without maintenance', 'H': 24, 'n features': 90, 'val PR-AUC': np.float64(0.9995), 'test PR-AUC': np.float64(0.9983), 'test positives %': np.float32(1.8534901), 'event recall': 0.9912, 'median lead h': 24.0, 'fit s': 22}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  A {'scenario': 'without machine', 'H': 24, 'n features': 91, 'val PR-AUC': np.float64(0.9982), 'test PR-AUC': np.float64(0.9998), 'test positives %': np.float32(1.8534901), 'event recall': 1.0, 'median lead h': 24.0, 'fit s': 23}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  A {'scenario': 'only sensors', 'H': 24, 'n features': 64, 'val PR-AUC': np.float64(0.2405), 'test PR-AUC': np.float64(0.2721), 'test positives %': np.float32(1.8534901), 'event recall': 0.9912, 'median lead h': 24.0, 'fit s': 151}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  A {'scenario': 'only errors', 'H': 24, 'n features': 13, 'val PR-AUC': np.float64(0.7426), 'test PR-AUC': np.float64(0.8028), 'test positives %': np.float32(1.8534901), 'event recall': 0.6404, 'median lead h': 24.0, 'fit s': 22}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  A {'scenario': 'all', 'H': 48, 'n features': 96, 'val PR-AUC': np.float64(0.9554), 'test PR-AUC': np.float64(0.9584), 'test positives %': np.float32(3.6542516), 'event recall': 1.0, 'median lead h': 46.0, 'fit s': 78}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  A {'scenario': 'without sensor windows', 'H': 48, 'n features': 40, 'val PR-AUC': np.float64(0.8848), 'test PR-AUC': np.float64(0.8942), 'test positives %': np.float32(3.6542516), 'event recall': 1.0, 'median lead h': 46.0, 'fit s': 17}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  A {'scenario': 'without sensor extremes', 'H': 48, 'n features': 88, 'val PR-AUC': np.float64(0.9571), 'test PR-AUC': np.float64(0.9559), 'test positives %': np.float32(3.6542516), 'event recall': 1.0, 'median lead h': 46.0, 'fit s': 32}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  A {'scenario': 'without errors', 'H': 48, 'n features': 83, 'val PR-AUC': np.float64(0.8906), 'test PR-AUC': np.float64(0.8868), 'test positives %': np.float32(3.6542516), 'event recall': 0.9636, 'median lead h': 46.0, 'fit s': 30}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  A {'scenario': 'without past failures', 'H': 48, 'n features': 88, 'val PR-AUC': np.float64(0.9563), 'test PR-AUC': np.float64(0.9605), 'test positives %': np.float32(3.6542516), 'event recall': 1.0, 'median lead h': 45.0, 'fit s': 31}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  A {'scenario': 'without maintenance', 'H': 48, 'n features': 90, 'val PR-AUC': np.float64(0.9108), 'test PR-AUC': np.float64(0.9211), 'test positives %': np.float32(3.6542516), 'event recall': 1.0, 'median lead h': 45.0, 'fit s': 186}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  A {'scenario': 'without machine', 'H': 48, 'n features': 91, 'val PR-AUC': np.float64(0.9532), 'test PR-AUC': np.float64(0.9585), 'test positives %': np.float32(3.6542516), 'event recall': 1.0, 'median lead h': 45.0, 'fit s': 31}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  A {'scenario': 'only sensors', 'H': 48, 'n features': 64, 'val PR-AUC': np.float64(0.2994), 'test PR-AUC': np.float64(0.3451), 'test positives %': np.float32(3.6542516), 'event recall': 1.0, 'median lead h': 44.0, 'fit s': 25}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  A {'scenario': 'only errors', 'H': 48, 'n features': 13, 'val PR-AUC': np.float64(0.4311), 'test PR-AUC': np.float64(0.4482), 'test positives %': np.float32(3.6542516), 'event recall': 0.7273, 'median lead h': 24.0, 'fit s': 13}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  A {'scenario': 'all', 'H': 72, 'n features': 96, 'val PR-AUC': np.float64(0.8088), 'test PR-AUC': np.float64(0.7952), 'test positives %': np.float32(5.4260187), 'event recall': 1.0, 'median lead h': 58.0, 'fit s': 31}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  A {'scenario': 'without sensor windows', 'H': 72, 'n features': 40, 'val PR-AUC': np.float64(0.7013), 'test PR-AUC': np.float64(0.6833), 'test positives %': np.float32(5.4260187), 'event recall': 1.0, 'median lead h': 59.0, 'fit s': 15}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  A {'scenario': 'without sensor extremes', 'H': 72, 'n features': 88, 'val PR-AUC': np.float64(0.7993), 'test PR-AUC': np.float64(0.7904), 'test positives %': np.float32(5.4260187), 'event recall': 1.0, 'median lead h': 69.0, 'fit s': 20}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  A {'scenario': 'without errors', 'H': 72, 'n features': 83, 'val PR-AUC': np.float64(0.7569), 'test PR-AUC': np.float64(0.7074), 'test positives %': np.float32(5.4260187), 'event recall': 0.9533, 'median lead h': 65.0, 'fit s': 19}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  A {'scenario': 'without past failures', 'H': 72, 'n features': 88, 'val PR-AUC': np.float64(0.8133), 'test PR-AUC': np.float64(0.7937), 'test positives %': np.float32(5.4260187), 'event recall': 1.0, 'median lead h': 47.0, 'fit s': 20}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  A {'scenario': 'without maintenance', 'H': 72, 'n features': 90, 'val PR-AUC': np.float64(0.7548), 'test PR-AUC': np.float64(0.742), 'test positives %': np.float32(5.4260187), 'event recall': 1.0, 'median lead h': 46.0, 'fit s': 20}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  A {'scenario': 'without machine', 'H': 72, 'n features': 91, 'val PR-AUC': np.float64(0.8008), 'test PR-AUC': np.float64(0.7943), 'test positives %': np.float32(5.4260187), 'event recall': 1.0, 'median lead h': 48.0, 'fit s': 20}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  A {'scenario': 'only sensors', 'H': 72, 'n features': 64, 'val PR-AUC': np.float64(0.2518), 'test PR-AUC': np.float64(0.2659), 'test positives %': np.float32(5.4260187), 'event recall': 1.0, 'median lead h': 44.0, 'fit s': 16}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  A {'scenario': 'only errors', 'H': 72, 'n features': 13, 'val PR-AUC': np.float64(0.3327), 'test PR-AUC': np.float64(0.3565), 'test positives %': np.float32(5.4260187), 'event recall': 0.6822, 'median lead h': 24.0, 'fit s': 8}
+H                           24     48     72
+scenario                                    
+all                      1.000  0.958  0.795
+without sensor windows   0.992  0.894  0.683
+without sensor extremes  0.999  0.956  0.790
+without errors           0.916  0.887  0.707
+without past failures    0.999  0.961  0.794
+without maintenance      0.998  0.921  0.742
+without machine          1.000  0.959  0.794
+only sensors             0.272  0.345  0.266
+only errors              0.803  0.448  0.357
+--- part B
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  B H=24: permutation importance in 20s; 29 features with no positive effect
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  B {'subset': 'top 5', 'H': 24, 'n features': 5, 'val PR-AUC': np.float64(0.9736), 'test PR-AUC': np.float64(0.9749), 'test positives %': np.float32(1.8534901), 'event recall': 0.9912, 'median lead h': 24.0, 'fit s': 7}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  B {'subset': 'top 10', 'H': 24, 'n features': 10, 'val PR-AUC': np.float64(0.9949), 'test PR-AUC': np.float64(0.9974), 'test positives %': np.float32(1.8534901), 'event recall': 1.0, 'median lead h': 24.0, 'fit s': 7}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  B {'subset': 'top 20', 'H': 24, 'n features': 20, 'val PR-AUC': np.float64(0.9991), 'test PR-AUC': np.float64(0.9988), 'test positives %': np.float32(1.8534901), 'event recall': 1.0, 'median lead h': 24.0, 'fit s': 7}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  B {'subset': 'top 40', 'H': 24, 'n features': 40, 'val PR-AUC': np.float64(0.9994), 'test PR-AUC': np.float64(0.9995), 'test positives %': np.float32(1.8534901), 'event recall': 1.0, 'median lead h': 24.0, 'fit s': 9}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  B {'subset': 'top 60', 'H': 24, 'n features': 60, 'val PR-AUC': np.float64(0.9993), 'test PR-AUC': np.float64(0.9996), 'test positives %': np.float32(1.8534901), 'event recall': 1.0, 'median lead h': 24.0, 'fit s': 11}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  B H=48: permutation importance in 44s; 28 features with no positive effect
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  B {'subset': 'top 5', 'H': 48, 'n features': 5, 'val PR-AUC': np.float64(0.6835), 'test PR-AUC': np.float64(0.6986), 'test positives %': np.float32(3.6542516), 'event recall': 0.9818, 'median lead h': 47.0, 'fit s': 8}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  B {'subset': 'top 10', 'H': 48, 'n features': 10, 'val PR-AUC': np.float64(0.8979), 'test PR-AUC': np.float64(0.8941), 'test positives %': np.float32(3.6542516), 'event recall': 0.9273, 'median lead h': 46.0, 'fit s': 8}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  B {'subset': 'top 20', 'H': 48, 'n features': 20, 'val PR-AUC': np.float64(0.9517), 'test PR-AUC': np.float64(0.9466), 'test positives %': np.float32(3.6542516), 'event recall': 1.0, 'median lead h': 45.0, 'fit s': 10}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  B {'subset': 'top 40', 'H': 48, 'n features': 40, 'val PR-AUC': np.float64(0.962), 'test PR-AUC': np.float64(0.9522), 'test positives %': np.float32(3.6542516), 'event recall': 1.0, 'median lead h': 46.0, 'fit s': 13}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  B {'subset': 'top 60', 'H': 48, 'n features': 60, 'val PR-AUC': np.float64(0.9624), 'test PR-AUC': np.float64(0.9572), 'test positives %': np.float32(3.6542516), 'event recall': 1.0, 'median lead h': 46.0, 'fit s': 16}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  B H=72: permutation importance in 44s; 33 features with no positive effect
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  B {'subset': 'top 5', 'H': 72, 'n features': 5, 'val PR-AUC': np.float64(0.5642), 'test PR-AUC': np.float64(0.5726), 'test positives %': np.float32(5.4260187), 'event recall': 0.9533, 'median lead h': 70.0, 'fit s': 7}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  B {'subset': 'top 10', 'H': 72, 'n features': 10, 'val PR-AUC': np.float64(0.7366), 'test PR-AUC': np.float64(0.6567), 'test positives %': np.float32(5.4260187), 'event recall': 0.9346, 'median lead h': 59.5, 'fit s': 8}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  B {'subset': 'top 20', 'H': 72, 'n features': 20, 'val PR-AUC': np.float64(0.817), 'test PR-AUC': np.float64(0.7837), 'test positives %': np.float32(5.4260187), 'event recall': 1.0, 'median lead h': 54.0, 'fit s': 10}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  B {'subset': 'top 40', 'H': 72, 'n features': 40, 'val PR-AUC': np.float64(0.8215), 'test PR-AUC': np.float64(0.7881), 'test positives %': np.float32(5.4260187), 'event recall': 1.0, 'median lead h': 68.0, 'fit s': 13}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  B {'subset': 'top 60', 'H': 72, 'n features': 60, 'val PR-AUC': np.float64(0.826), 'test PR-AUC': np.float64(0.7995), 'test positives %': np.float32(5.4260187), 'event recall': 1.0, 'median lead h': 64.0, 'fit s': 16}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  B features with no positive effect at any horizon (7): ['pressure_std_of_stds', 'vibration_std_of_stds', 'volt_low_hours_since', 'failure_8h', 'failure_24h', 'rotate_range_8h', 'pressure_range_8h']
+  B {'subset': 'without 7 never-useful', 'H': 24, 'n features': 89, 'val PR-AUC': np.float64(0.9993), 'test PR-AUC': np.float64(0.9996), 'test positives %': np.float32(1.8534901), 'event recall': 1.0, 'median lead h': 24.0, 'fit s': 15}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  B {'subset': 'without 7 never-useful', 'H': 48, 'n features': 89, 'val PR-AUC': np.float64(0.9564), 'test PR-AUC': np.float64(0.957), 'test positives %': np.float32(3.6542516), 'event recall': 1.0, 'median lead h': 45.5, 'fit s': 21}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  B {'subset': 'without 7 never-useful', 'H': 72, 'n features': 89, 'val PR-AUC': np.float64(0.8045), 'test PR-AUC': np.float64(0.7931), 'test positives %': np.float32(5.4260187), 'event recall': 1.0, 'median lead h': 53.0, 'fit s': 20}
+H                          24     48     72
+subset                                     
+all                     1.000  0.958  0.795
+top 10                  0.997  0.894  0.657
+top 20                  0.999  0.947  0.784
+top 40                  1.000  0.952  0.788
+top 5                   0.975  0.699  0.573
+top 60                  1.000  0.957  0.799
+without 7 never-useful  1.000  0.957  0.793
+--- part C
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/src/ablation.py:129: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[f"y_{h}"] = lab
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/src/ablation.py:129: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[f"y_{h}"] = lab
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/src/ablation.py:129: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  df[f"y_{h}"] = lab
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  C {'H': 24, 'n features': 96, 'val PR-AUC': np.float64(0.9992), 'test PR-AUC': np.float64(0.9996), 'test positives %': np.float32(1.8534901), 'event recall': 1.0, 'median lead h': 24.0, 'fit s': 16}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  C {'H': 48, 'n features': 96, 'val PR-AUC': np.float64(0.9554), 'test PR-AUC': np.float64(0.9584), 'test positives %': np.float32(3.6542516), 'event recall': 1.0, 'median lead h': 46.0, 'fit s': 24}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  C {'H': 72, 'n features': 96, 'val PR-AUC': np.float64(0.8088), 'test PR-AUC': np.float64(0.7952), 'test positives %': np.float32(5.4260187), 'event recall': 1.0, 'median lead h': 58.0, 'fit s': 23}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  C {'H': 96, 'n features': 96, 'val PR-AUC': np.float64(0.7001), 'test PR-AUC': np.float64(0.6921), 'test positives %': np.float32(7.1890907), 'event recall': 1.0, 'median lead h': 73.0, 'fit s': 23}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  C {'H': 120, 'n features': 96, 'val PR-AUC': np.float64(0.6243), 'test PR-AUC': np.float64(0.6415), 'test positives %': np.float32(9.004441), 'event recall': 1.0, 'median lead h': 118.0, 'fit s': 23}
+/Users/pedroricardosilva/Downloads/PLNTDIA +AAUTIA/.venv/lib/python3.12/site-packages/sklearn/base.py:474: FutureWarning: `BaseEstimator._validate_data` is deprecated in 1.6 and will be removed in 1.7. Use `sklearn.utils.validation.validate_data` instead. This function becomes public and is part of the scikit-learn developer API.
+  warnings.warn(
+  C {'H': 168, 'n features': 96, 'val PR-AUC': np.float64(0.5464), 'test PR-AUC': np.float64(0.5349), 'test positives %': np.float32(12.59248), 'event recall': 1.0, 'median lead h': 167.0, 'fit s': 24}
+  H  n features  val PR-AUC  test PR-AUC  test positives %  event recall  median lead h  fit s  PR-AUC / positive rate
+ 24          96       0.999        1.000             1.853           1.0           24.0     16                  53.933
+ 48          96       0.955        0.958             3.654           1.0           46.0     24                  26.228
+ 72          96       0.809        0.795             5.426           1.0           58.0     23                  14.656
+ 96          96       0.700        0.692             7.189           1.0           73.0     23                   9.627
+120          96       0.624        0.641             9.004           1.0          118.0     23                   7.124
+168          96       0.546        0.535            12.592           1.0          167.0     24                   4.248
+                     rows  alert_rate  median_score
+(0, 12] h          1266.0       1.000         0.996
+(12, 24] h         1251.0       1.000         0.996
+(24, 36] h         1266.0       0.843         0.769
+(36, 48] h         1252.0       0.695         0.608
+(48, 60] h         1284.0       0.494         0.297
+(60, 72] h         1272.0       0.443         0.232
+(72, 84] h         1260.0       0.022         0.000
+(84, 96] h         1248.0       0.010         0.000
+(96, 108] h        1248.0       0.007         0.000
+(108, 120] h       1248.0       0.000         0.000
+(120, 132] h       1242.0       0.000         0.000
+(132, 144] h       1236.0       0.000         0.000
+(144, 156] h       1230.0       0.000         0.000
+(156, 168] h       1224.0       0.000         0.000
+> 168 h or none  122373.0       0.025         0.000
