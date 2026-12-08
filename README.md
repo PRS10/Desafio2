@@ -33,7 +33,6 @@ paper/                        main.tex (inglês), main_pt.tex (português), refe
 docs/plano/                   plano metodológico (docx)
 docs/aulas/                   guia dos passos de pré-processamento
 docs/literatura/              artigos do estado da arte (Excel + PDFs)
-docs/README_antigo.pdf        exportação antiga do README (desatualizada)
 ```
 
 ## Como correr
