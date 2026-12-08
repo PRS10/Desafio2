@@ -1,0 +1,45 @@
+H,component,model,params,CV PR-AUC,CV sd,fit s
+24,comp1,LightGBM,"{""num_leaves"": 63, ""learning_rate"": 0.05}",0.9987502886359091,0.001420046308928893,32
+24,comp1,LightGBM,"{""num_leaves"": 63, ""learning_rate"": 0.1}",0.9980232349963952,0.0024688561769002633,23
+24,comp1,LightGBM,"{""num_leaves"": 15, ""learning_rate"": 0.05}",0.9986301484425177,0.0016859750572457233,19
+24,comp1,LightGBM,"{""num_leaves"": 15, ""learning_rate"": 0.1}",0.9973885266576991,0.003509056198818224,17
+24,comp2,LightGBM,"{""num_leaves"": 63, ""learning_rate"": 0.05}",1.0,0.0,22
+24,comp2,LightGBM,"{""num_leaves"": 63, ""learning_rate"": 0.1}",1.0,0.0,17
+24,comp2,LightGBM,"{""num_leaves"": 15, ""learning_rate"": 0.05}",1.0,0.0,19
+24,comp2,LightGBM,"{""num_leaves"": 15, ""learning_rate"": 0.1}",1.0,6.409875621278546e-17,15
+24,comp3,LightGBM,"{""num_leaves"": 63, ""learning_rate"": 0.05}",0.9980010217058264,0.0028269822145096293,28
+24,comp3,LightGBM,"{""num_leaves"": 63, ""learning_rate"": 0.1}",0.9976766465788143,0.003285717918426835,20
+24,comp3,LightGBM,"{""num_leaves"": 15, ""learning_rate"": 0.05}",0.9979210250817229,0.002940114525260965,19
+24,comp3,LightGBM,"{""num_leaves"": 15, ""learning_rate"": 0.1}",0.9974071529305356,0.0036668394907959766,16
+24,comp4,LightGBM,"{""num_leaves"": 63, ""learning_rate"": 0.05}",0.9994566046439363,0.000768477082275788,29
+24,comp4,LightGBM,"{""num_leaves"": 63, ""learning_rate"": 0.1}",0.9995833512325497,0.000589230337674076,20
+24,comp4,LightGBM,"{""num_leaves"": 15, ""learning_rate"": 0.05}",0.9994641862642121,0.0007577550520572371,19
+24,comp4,LightGBM,"{""num_leaves"": 15, ""learning_rate"": 0.1}",0.9995822190137647,0.0005908315368357438,15
+48,comp1,LightGBM,"{""num_leaves"": 63, ""learning_rate"": 0.05}",0.9008148883474535,0.024874732262998307,43
+48,comp1,LightGBM,"{""num_leaves"": 63, ""learning_rate"": 0.1}",0.9011834019289857,0.028239132486889428,35
+48,comp1,LightGBM,"{""num_leaves"": 15, ""learning_rate"": 0.05}",0.8844405162009576,0.023219312658710575,24
+48,comp1,LightGBM,"{""num_leaves"": 15, ""learning_rate"": 0.1}",0.8816666085896204,0.03440520556897385,23
+48,comp2,LightGBM,"{""num_leaves"": 63, ""learning_rate"": 0.05}",0.923599917864158,0.03270525160954437,47
+48,comp2,LightGBM,"{""num_leaves"": 63, ""learning_rate"": 0.1}",0.9233737919930256,0.03151089165675306,41
+48,comp2,LightGBM,"{""num_leaves"": 15, ""learning_rate"": 0.05}",0.9133177841250305,0.02992777937836959,24
+48,comp2,LightGBM,"{""num_leaves"": 15, ""learning_rate"": 0.1}",0.9120976659193832,0.03162414274045867,24
+48,comp3,LightGBM,"{""num_leaves"": 63, ""learning_rate"": 0.05}",0.9544010718989983,0.008072189547879126,40
+48,comp3,LightGBM,"{""num_leaves"": 63, ""learning_rate"": 0.1}",0.9510119256841464,0.010408459295997157,28
+48,comp3,LightGBM,"{""num_leaves"": 15, ""learning_rate"": 0.05}",0.9520780869568378,0.004621415689401784,24
+48,comp3,LightGBM,"{""num_leaves"": 15, ""learning_rate"": 0.1}",0.9296946352521115,0.030743737542592933,23
+48,comp4,LightGBM,"{""num_leaves"": 63, ""learning_rate"": 0.05}",0.9520724434059904,0.022838065867944873,44
+48,comp4,LightGBM,"{""num_leaves"": 63, ""learning_rate"": 0.1}",0.9534213366723149,0.02008739109814731,33
+48,comp4,LightGBM,"{""num_leaves"": 15, ""learning_rate"": 0.05}",0.9598396982941432,0.014284924860985359,24
+48,comp4,LightGBM,"{""num_leaves"": 15, ""learning_rate"": 0.1}",0.9589780568014904,0.017135662464890542,24
+72,comp1,RF,"{""min_samples_leaf"": 20}",0.6793853201793331,0.03712637420964614,82
+72,comp1,RF,"{""min_samples_leaf"": 5}",0.6735232659186076,0.03751140290562074,80
+72,comp1,RF,"{""min_samples_leaf"": 50}",0.6780406691268999,0.03732730852482859,79
+72,comp2,RF,"{""min_samples_leaf"": 20}",0.6986173823896252,0.04343798146215988,82
+72,comp2,RF,"{""min_samples_leaf"": 5}",0.6910169680319426,0.04137518641075806,87
+72,comp2,RF,"{""min_samples_leaf"": 50}",0.7003677948768288,0.043211076227075165,80
+72,comp3,RF,"{""min_samples_leaf"": 20}",0.7642954405729637,0.02324726167261463,62
+72,comp3,RF,"{""min_samples_leaf"": 5}",0.7645994948562634,0.026930521308010647,72
+72,comp3,RF,"{""min_samples_leaf"": 50}",0.7627399702391656,0.02533252774212536,61
+72,comp4,RF,"{""min_samples_leaf"": 20}",0.7631383188857676,0.035533713677233514,67
+72,comp4,RF,"{""min_samples_leaf"": 5}",0.7538376765432854,0.03252542395339079,68
+72,comp4,RF,"{""min_samples_leaf"": 50}",0.7543289221375908,0.0347262594965913,63

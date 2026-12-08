@@ -32,15 +32,15 @@ docker compose run --rm --entrypoint python modelo src/ablation.py D   # um scri
 
 - **Memória:** no Docker Desktop, em *Settings → Resources*, dar **pelo menos 6 GB** ao Docker. Com menos, o treino é interrompido (`exit code 137`, "Killed").
 - **Figuras:** a imagem não tem LaTeX, por isso o `explain.py` e o `plot_dataset.py` usam a fonte normal do matplotlib. Para as figuras finais do artigo, correr esses dois scripts com o `.venv` num computador com LaTeX.
-- **Tempo e números (testado):** o modo `rapido` demorou ~33 min no Docker de um Mac com 8 CPUs e 7,7 GB (~25 min com o `.venv`). Os três modelos escolhidos deram os mesmos resultados do que no Mac (diferença máxima de PR-AUC: 0,0004). Num modelo não escolhido (RF a 48 h), o Brier do Platt e o da isotónica ficaram quase empatados e a escolha trocou; isso mexe a 3.ª casa decimal. É normal.
+- **Tempo e números:** com a grelha de hiperparâmetros, o E1 demora ~65 min com o `.venv` num Mac com 8 CPUs; no Docker conte com ~30 % a mais. O Docker foi testado antes da grelha (modo `rapido` em ~33 min, contra ~25 min com o `.venv`), com os mesmos resultados nos modelos escolhidos (diferença máxima de PR-AUC: 0,0004).
 - **Linux:** para os ficheiros gerados não ficarem do utilizador root, acrescentar `--user $(id -u):$(id -g)` ao `docker compose run`.
 - **Notebook:** continua a abrir-se com o `.venv` (é mais simples). No Docker é preciso a extensão *Dev Containers* do VS Code.
 
 ## 2. Correr tudo de uma vez
 
 ```bash
-./run_all.sh            # tudo (~45 min)
-./run_all.sh rapido     # só features + E1 (~25 min)
+./run_all.sh            # tudo (~1 h 30)
+./run_all.sh rapido     # só features + E1 (~65 min)
 ```
 
 ## 3. Ou passo a passo
@@ -50,8 +50,8 @@ A ordem importa: cada passo usa o que o anterior gerou.
 | # | Comando | O que faz | Tempo | Gera |
 |---|---|---|---|---|
 | 1 | `.venv/bin/python src/build_features.py` | junta os 5 CSV numa tabela máquina × hora, com 100 features e as etiquetas 24/48/72 h (total e por componente) | ~20 s | `dataset/processed/features.pkl` |
-| 2 | `.venv/bin/python src/train.py` | E1: escolhas de pré-processamento (Stage A); LR, RF e LightGBM com CV temporal, calibração e regra R1 (Stage B); modelos por componente (Stage C) | ~25 min | `results/e1_previsao/`, `dataset/processed/predictions_test.pkl` |
-| 3 | `.venv/bin/python src/ablation.py` | E1b: cenários de features (A), relevância por feature (B), horizonte (C) e sinal dos sensores (D). Pode correr-se só uma parte: `src/ablation.py D` | ~15 min | `results/e1b_cenarios/` |
+| 2 | `.venv/bin/python src/train.py` | E1: escolhas de pré-processamento (Stage A); LR, RF e LightGBM com grelha de hiperparâmetros na CV temporal, calibração de Platt e regra R1 (Stage B); modelos por componente, também com grelha (Stage C) | ~65 min | `results/e1_previsao/`, `dataset/processed/predictions_test.pkl` |
+| 3 | `.venv/bin/python src/ablation.py` | E1b: cenários de features (A), relevância por feature (B), horizonte (C) e sinal dos sensores (D) e peça certa por antecedência (E, usa as previsões do passo 2). Pode correr-se só uma parte: `src/ablation.py D` | ~20 min | `results/e1b_cenarios/` |
 | 4 | `.venv/bin/python src/explain.py` | SHAP global e local dos modelos escolhidos | ~1–2 min | `results/shap/` |
 | 5 | `.venv/bin/python src/plot_dataset.py` | figura do dataset para o artigo | ~10 s | `paper/figures/dataset.pdf` |
 | — | `.venv/bin/python src/export_features_excel.py` | (opcional) lista das features em Excel | ~1 s | `results/dados/features.xlsx` |
@@ -63,7 +63,8 @@ Acrescentar `-W ignore` (por exemplo `.venv/bin/python -W ignore src/train.py`) 
 | Ficheiro | Conteúdo |
 |---|---|
 | `results/e1_previsao/e1_stageA_preprocessing.csv` | SMOTE vs pesos de classe, StandardScaler vs MinMax, PCA (validação, 24 h) |
-| `results/e1_previsao/e1_stageB_models.csv` | métricas no teste de cada modelo e horizonte, mais a regra R1 e o método de calibração escolhido |
+| `results/e1_previsao/e1_hyperparameters.csv`, `e1_hyperparameters_components.csv` | CV PR-AUC de cada combinação da grelha, por horizonte (e por componente) |
+| `results/e1_previsao/e1_stageB_models.csv` | métricas no teste de cada modelo e horizonte (com os hiperparâmetros escolhidos), mais a regra R1 e o Brier de Platt vs isotónica |
 | `results/e1_previsao/e1_coherent.csv` | métricas do modelo escolhido depois de impor p₂₄ ≤ p₄₈ ≤ p₇₂ |
 | `results/e1_previsao/e1_components.csv` | métricas por componente e % de vezes que o componente mais provável é o que avariou |
 | `results/e1b_cenarios/e1b_scenarios.csv` | PR-AUC por cenário de features |

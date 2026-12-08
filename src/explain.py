@@ -7,6 +7,7 @@ factors is unchanged, but values are in the model's own output scale (log-odds o
 
 Usage: .venv/bin/python src/explain.py [N_PER_CLASS]  ->  results/shap_*.csv, results/shap_beeswarm_*.png
 """
+import json
 import sys
 import time
 
@@ -23,7 +24,7 @@ import shap  # noqa: E402
 from joblib import Parallel, delayed  # noqa: E402
 
 from config import FEATURES, RES_E1, RES_SHAP, SEED  # noqa: E402
-from train import make, split  # noqa: E402
+from modelling import SCALERS, make, score, split  # noqa: E402
 
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 500   # test rows per class for the global plots
 
@@ -50,7 +51,8 @@ def main():
     for _, c in chosen.iterrows():
         h, y = int(c.H), f"y_{int(c.H)}"
         tr, va, te = split(df, h)
-        model = make(c.model, c.imbalance).fit(tr[feats], tr[y])["model"]
+        params = json.loads(c.params)   # hyperparameters chosen by the grid search in train.py
+        model = make(c.model, c.imbalance, SCALERS.get(c.scaler), params=params).fit(tr[feats], tr[y])["model"]
         sample = pd.concat([te[te[y] == k].sample(min(N, int((te[y] == k).sum())), random_state=SEED) for k in (0, 1)])
         t0 = time.time()
         sv = shap_values(model, sample[feats])
@@ -69,11 +71,11 @@ def main():
         # local: the 5 riskiest machines at the first test hour of 1 December
         t = pd.Timestamp("2015-12-01 06:00")
         now = te[te.datetime == t]
-        risk = model.predict_proba(now[feats])[:, 1]
+        risk = score(model, now[feats])        # log-odds / margin: no ties from saturation
         top = now.iloc[np.argsort(-risk)[:5]]
         tv = shap_values(model, top[feats])
         for (i, r), s, p in zip(top.iterrows(), tv, np.sort(risk)[::-1][:5]):
-            local.append({"H": h, "datetime": t, "machineID": r.machineID, "uncalibrated score": round(float(p), 3),
+            local.append({"H": h, "datetime": t, "machineID": r.machineID, "score (log-odds)": round(float(p), 2),
                           "failed within H": int(r[y]), "top factors": top_factors(s, r[feats])})
     g = pd.DataFrame(glob)
     g = g.loc[g.max(axis=1).sort_values(ascending=False).index]

@@ -2,82 +2,154 @@ feature selection: 100 -> 96 (dropped: ['pressure_mean_of_means', 'rotate_mean_o
   train: 577,300 rows, positives 1.96%
   val: 144,100 rows, positives 1.84%
   test: 144,700 rows, positives 1.85%
-  A {'model': 'LR', 'imbalance': 'class_weight', 'scaler': 'StandardScaler', 'PCA': False, 'n_components': 96, 'val PR-AUC': np.float64(0.8616201392029882), 'val ROC-AUC': np.float64(0.9979350714201596), 'fit s': 5}
-  A {'model': 'LR', 'imbalance': 'class_weight', 'scaler': 'MinMaxScaler', 'PCA': False, 'n_components': 96, 'val PR-AUC': np.float64(0.8447603537217065), 'val ROC-AUC': np.float64(0.9977393061486237), 'fit s': 3}
-  A {'model': 'LR', 'imbalance': 'class_weight', 'scaler': 'StandardScaler', 'PCA': True, 'n_components': np.int64(59), 'val PR-AUC': np.float64(0.8232313915548519), 'val ROC-AUC': np.float64(0.997455131355749), 'fit s': 2}
-  A {'model': 'LR', 'imbalance': 'smote', 'scaler': 'StandardScaler', 'PCA': False, 'n_components': 96, 'val PR-AUC': np.float64(0.8806508086398229), 'val ROC-AUC': np.float64(0.9981414535032849), 'fit s': 6}
-  A {'model': 'LR', 'imbalance': 'smote', 'scaler': 'MinMaxScaler', 'PCA': False, 'n_components': 96, 'val PR-AUC': np.float64(0.8616771994077674), 'val ROC-AUC': np.float64(0.9979074069968835), 'fit s': 5}
-  A {'model': 'LR', 'imbalance': 'smote', 'scaler': 'StandardScaler', 'PCA': True, 'n_components': np.int64(59), 'val PR-AUC': np.float64(0.8455266329977289), 'val ROC-AUC': np.float64(0.9976757783648047), 'fit s': 3}
-  A {'model': 'RF', 'imbalance': 'class_weight', 'scaler': '-', 'PCA': False, 'n_components': 96, 'val PR-AUC': np.float64(0.9985375376251147), 'val ROC-AUC': np.float64(0.999977120731082), 'fit s': 31}
-  A {'model': 'RF', 'imbalance': 'smote', 'scaler': '-', 'PCA': False, 'n_components': 96, 'val PR-AUC': np.float64(0.998843025129965), 'val ROC-AUC': np.float64(0.9999808540568529), 'fit s': 60}
-  A {'model': 'LightGBM', 'imbalance': 'class_weight', 'scaler': '-', 'PCA': False, 'n_components': 96, 'val PR-AUC': np.float64(0.9982931283376136), 'val ROC-AUC': np.float64(0.9999723781824389), 'fit s': 11}
-  A {'model': 'LightGBM', 'imbalance': 'smote', 'scaler': '-', 'PCA': False, 'n_components': 96, 'val PR-AUC': np.float64(0.9992376416634936), 'val ROC-AUC': np.float64(0.9999865499083677), 'fit s': 18}
+  A {'model': 'LR', 'imbalance': 'class_weight', 'scaler': 'StandardScaler', 'PCA': False, 'n_components': 96, 'val PR-AUC': np.float64(0.8616), 'val ROC-AUC': np.float64(0.9979), 'fit s': 6}
+  A {'model': 'LR', 'imbalance': 'class_weight', 'scaler': 'MinMaxScaler', 'PCA': False, 'n_components': 96, 'val PR-AUC': np.float64(0.8448), 'val ROC-AUC': np.float64(0.9977), 'fit s': 3}
+  A {'model': 'LR', 'imbalance': 'class_weight', 'scaler': 'StandardScaler', 'PCA': True, 'n_components': np.int64(59), 'val PR-AUC': np.float64(0.8232), 'val ROC-AUC': np.float64(0.9975), 'fit s': 2}
+  A {'model': 'LR', 'imbalance': 'smote', 'scaler': 'StandardScaler', 'PCA': False, 'n_components': 96, 'val PR-AUC': np.float64(0.8807), 'val ROC-AUC': np.float64(0.9981), 'fit s': 6}
+  A {'model': 'LR', 'imbalance': 'smote', 'scaler': 'MinMaxScaler', 'PCA': False, 'n_components': 96, 'val PR-AUC': np.float64(0.8617), 'val ROC-AUC': np.float64(0.9979), 'fit s': 5}
+  A {'model': 'LR', 'imbalance': 'smote', 'scaler': 'StandardScaler', 'PCA': True, 'n_components': np.int64(59), 'val PR-AUC': np.float64(0.8455), 'val ROC-AUC': np.float64(0.9977), 'fit s': 3}
+  A {'model': 'RF', 'imbalance': 'class_weight', 'scaler': '-', 'PCA': False, 'n_components': 96, 'val PR-AUC': np.float64(0.9985), 'val ROC-AUC': np.float64(1.0), 'fit s': 25}
+  A {'model': 'RF', 'imbalance': 'smote', 'scaler': '-', 'PCA': False, 'n_components': 96, 'val PR-AUC': np.float64(0.9988), 'val ROC-AUC': np.float64(1.0), 'fit s': 53}
+  A {'model': 'LightGBM', 'imbalance': 'class_weight', 'scaler': '-', 'PCA': False, 'n_components': 96, 'val PR-AUC': np.float64(0.9983), 'val ROC-AUC': np.float64(1.0), 'fit s': 11}
+  A {'model': 'LightGBM', 'imbalance': 'smote', 'scaler': '-', 'PCA': False, 'n_components': 96, 'val PR-AUC': np.float64(0.9992), 'val ROC-AUC': np.float64(1.0), 'fit s': 17}
    model    imbalance         scaler   PCA  n_components  val PR-AUC  val ROC-AUC  fit s
-      LR class_weight StandardScaler False            96      0.8616       0.9979      5
+      LR class_weight StandardScaler False            96      0.8616       0.9979      6
       LR class_weight   MinMaxScaler False            96      0.8448       0.9977      3
       LR class_weight StandardScaler  True            59      0.8232       0.9975      2
       LR        smote StandardScaler False            96      0.8807       0.9981      6
       LR        smote   MinMaxScaler False            96      0.8617       0.9979      5
       LR        smote StandardScaler  True            59      0.8455       0.9977      3
-      RF class_weight              - False            96      0.9985       1.0000     31
-      RF        smote              - False            96      0.9988       1.0000     60
+      RF class_weight              - False            96      0.9985       1.0000     25
+      RF        smote              - False            96      0.9988       1.0000     53
 LightGBM class_weight              - False            96      0.9983       1.0000     11
-LightGBM        smote              - False            96      0.9992       1.0000     18
-  B {'H': 24, 'model': 'LR', 'imbalance': 'smote', 'CV PR-AUC': np.float64(0.8555), 'CV sd': np.float64(0.0185), 'calibration': 'isotonic', 'val Brier platt': np.float64(0.0047), 'val Brier isotonic': np.float64(0.0046), 'threshold': 0.4318, 'PR-AUC': np.float64(0.856), 'ROC-AUC': np.float64(0.9981), 'Brier': np.float64(0.0044), 'precision': 0.7712, 'recall': 0.9541, 'F1': 0.853, 'FPR': 0.0053, 'ECE': 0.0009, 'p = 0 (%)': 96.4907, 'event recall': 0.9912, 'median lead h': 24.0}
-  B {'H': 24, 'model': 'RF', 'imbalance': 'smote', 'CV PR-AUC': np.float64(0.9992), 'CV sd': np.float64(0.0007), 'calibration': 'platt', 'val Brier platt': np.float64(0.0002), 'val Brier isotonic': np.float64(0.0002), 'threshold': 0.21, 'PR-AUC': np.float64(0.9986), 'ROC-AUC': np.float64(1.0), 'Brier': np.float64(0.0003), 'precision': 0.982, 'recall': 0.9955, 'F1': 0.9887, 'FPR': 0.0003, 'ECE': 0.0002, 'p = 0 (%)': 0.0, 'event recall': 1.0, 'median lead h': 24.0}
-  B {'H': 24, 'model': 'LightGBM', 'imbalance': 'smote', 'CV PR-AUC': np.float64(0.9977), 'CV sd': np.float64(0.0016), 'calibration': 'platt', 'val Brier platt': np.float64(0.0003), 'val Brier isotonic': np.float64(0.0003), 'threshold': 0.0827, 'PR-AUC': np.float64(0.9996), 'ROC-AUC': np.float64(1.0), 'Brier': np.float64(0.0003), 'precision': 0.9738, 'recall': 0.9974, 'F1': 0.9854, 'FPR': 0.0005, 'ECE': 0.0002, 'p = 0 (%)': 0.0, 'event recall': 1.0, 'median lead h': 24.0}
+LightGBM        smote              - False            96      0.9992       1.0000     17
+  grid {'model': 'LR', 'params': '{"C": 1.0}', 'CV PR-AUC': np.float64(0.8555), 'CV sd': np.float64(0.0185), 'fit s': 11}
+  grid {'model': 'LR', 'params': '{"C": 0.1}', 'CV PR-AUC': np.float64(0.8531), 'CV sd': np.float64(0.0171), 'fit s': 7}
+  grid {'model': 'LR', 'params': '{"C": 0.01}', 'CV PR-AUC': np.float64(0.8527), 'CV sd': np.float64(0.0156), 'fit s': 6}
+  B {'H': 24, 'model': 'LR', 'imbalance': 'smote', 'scaler': 'StandardScaler', 'params': '{"C": 1.0}', 'CV PR-AUC': np.float64(0.8555), 'CV sd': np.float64(0.0185), 'calibration': 'platt', 'val Brier platt': np.float64(0.0047), 'val Brier isotonic': np.float64(0.0046), 'threshold': 0.2639, 'PR-AUC': np.float64(0.8679), 'ROC-AUC': np.float64(0.9981), 'Brier': np.float64(0.0046), 'precision': 0.7712, 'recall': 0.9541, 'F1': 0.853, 'FPR': 0.0053, 'ECE': 0.0027, 'p = 0 (%)': 0.0, 'event recall': 0.9912, 'median lead h': 24.0}
+  grid {'model': 'RF', 'params': '{"min_samples_leaf": 20}', 'CV PR-AUC': np.float64(0.9992), 'CV sd': np.float64(0.0007), 'fit s': 60}
+  grid {'model': 'RF', 'params': '{"min_samples_leaf": 5}', 'CV PR-AUC': np.float64(0.999), 'CV sd': np.float64(0.0012), 'fit s': 61}
+  grid {'model': 'RF', 'params': '{"min_samples_leaf": 50}', 'CV PR-AUC': np.float64(0.9986), 'CV sd': np.float64(0.0011), 'fit s': 59}
+  B {'H': 24, 'model': 'RF', 'imbalance': 'smote', 'scaler': '-', 'params': '{"min_samples_leaf": 20}', 'CV PR-AUC': np.float64(0.9992), 'CV sd': np.float64(0.0007), 'calibration': 'platt', 'val Brier platt': np.float64(0.0002), 'val Brier isotonic': np.float64(0.0002), 'threshold': 0.2359, 'PR-AUC': np.float64(0.9986), 'ROC-AUC': np.float64(1.0), 'Brier': np.float64(0.0003), 'precision': 0.982, 'recall': 0.9955, 'F1': 0.9887, 'FPR': 0.0003, 'ECE': 0.0005, 'p = 0 (%)': 0.0, 'event recall': 1.0, 'median lead h': 24.0}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 63, "learning_rate": 0.05}', 'CV PR-AUC': np.float64(0.9977), 'CV sd': np.float64(0.0016), 'fit s': 33}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 63, "learning_rate": 0.1}', 'CV PR-AUC': np.float64(0.9967), 'CV sd': np.float64(0.0029), 'fit s': 25}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 15, "learning_rate": 0.05}', 'CV PR-AUC': np.float64(0.9997), 'CV sd': np.float64(0.0001), 'fit s': 21}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 15, "learning_rate": 0.1}', 'CV PR-AUC': np.float64(0.9998), 'CV sd': np.float64(0.0001), 'fit s': 20}
+  B {'H': 24, 'model': 'LightGBM', 'imbalance': 'smote', 'scaler': '-', 'params': '{"num_leaves": 15, "learning_rate": 0.1}', 'CV PR-AUC': np.float64(0.9998), 'CV sd': np.float64(0.0001), 'calibration': 'platt', 'val Brier platt': np.float64(0.0002), 'val Brier isotonic': np.float64(0.0002), 'threshold': 0.4558, 'PR-AUC': np.float64(0.9998), 'ROC-AUC': np.float64(1.0), 'Brier': np.float64(0.0002), 'precision': 0.9907, 'recall': 0.9974, 'F1': 0.9941, 'FPR': 0.0002, 'ECE': 0.0003, 'p = 0 (%)': 0.0, 'event recall': 1.0, 'median lead h': 24.0}
   B {'H': 24, 'model': 'R1 errors 24h', 'imbalance': '-', 'CV PR-AUC': nan, 'CV sd': nan, 'threshold': 2.0, 'PR-AUC': np.float64(0.4631), 'ROC-AUC': np.float64(0.9786), 'Brier': nan, 'precision': 0.7417, 'recall': 0.456, 'F1': 0.5648, 'FPR': 0.003, 'event recall': 0.5088, 'median lead h': 24.0}
-  B {'H': 48, 'model': 'LR', 'imbalance': 'smote', 'CV PR-AUC': np.float64(0.5309), 'CV sd': np.float64(0.0315), 'calibration': 'platt', 'val Brier platt': np.float64(0.022), 'val Brier isotonic': np.float64(0.0221), 'threshold': 0.2695, 'PR-AUC': np.float64(0.5857), 'ROC-AUC': np.float64(0.9472), 'Brier': np.float64(0.0219), 'precision': 0.5467, 'recall': 0.5935, 'F1': 0.5691, 'FPR': 0.0187, 'ECE': 0.0055, 'p = 0 (%)': 0.0, 'event recall': 1.0, 'median lead h': 33.0}
-  B {'H': 48, 'model': 'RF', 'imbalance': 'smote', 'CV PR-AUC': np.float64(0.9122), 'CV sd': np.float64(0.0307), 'calibration': 'isotonic', 'val Brier platt': np.float64(0.0073), 'val Brier isotonic': np.float64(0.0073), 'threshold': 0.4505, 'PR-AUC': np.float64(0.9334), 'ROC-AUC': np.float64(0.9957), 'Brier': np.float64(0.0071), 'precision': 0.8663, 'recall': 0.881, 'F1': 0.8736, 'FPR': 0.0052, 'ECE': 0.0014, 'p = 0 (%)': 67.993, 'event recall': 1.0, 'median lead h': 44.0}
-  B {'H': 48, 'model': 'LightGBM', 'imbalance': 'smote', 'CV PR-AUC': np.float64(0.9368), 'CV sd': np.float64(0.0241), 'calibration': 'platt', 'val Brier platt': np.float64(0.0069), 'val Brier isotonic': np.float64(0.0069), 'threshold': 0.3844, 'PR-AUC': np.float64(0.9584), 'ROC-AUC': np.float64(0.998), 'Brier': np.float64(0.0062), 'precision': 0.8787, 'recall': 0.896, 'F1': 0.8873, 'FPR': 0.0047, 'ECE': 0.0022, 'p = 0 (%)': 0.0, 'event recall': 1.0, 'median lead h': 46.0}
+  grid {'model': 'LR', 'params': '{"C": 1.0}', 'CV PR-AUC': np.float64(0.5309), 'CV sd': np.float64(0.0315), 'fit s': 6}
+  grid {'model': 'LR', 'params': '{"C": 0.1}', 'CV PR-AUC': np.float64(0.5314), 'CV sd': np.float64(0.0312), 'fit s': 5}
+  grid {'model': 'LR', 'params': '{"C": 0.01}', 'CV PR-AUC': np.float64(0.5328), 'CV sd': np.float64(0.0305), 'fit s': 6}
+  B {'H': 48, 'model': 'LR', 'imbalance': 'smote', 'scaler': 'StandardScaler', 'params': '{"C": 0.01}', 'CV PR-AUC': np.float64(0.5328), 'CV sd': np.float64(0.0305), 'calibration': 'platt', 'val Brier platt': np.float64(0.022), 'val Brier isotonic': np.float64(0.0221), 'threshold': 0.2648, 'PR-AUC': np.float64(0.5862), 'ROC-AUC': np.float64(0.9472), 'Brier': np.float64(0.0219), 'precision': 0.543, 'recall': 0.5952, 'F1': 0.5679, 'FPR': 0.019, 'ECE': 0.0055, 'p = 0 (%)': 0.0, 'event recall': 1.0, 'median lead h': 33.0}
+  grid {'model': 'RF', 'params': '{"min_samples_leaf": 20}', 'CV PR-AUC': np.float64(0.9122), 'CV sd': np.float64(0.0307), 'fit s': 131}
+  grid {'model': 'RF', 'params': '{"min_samples_leaf": 5}', 'CV PR-AUC': np.float64(0.9151), 'CV sd': np.float64(0.0344), 'fit s': 137}
+  grid {'model': 'RF', 'params': '{"min_samples_leaf": 50}', 'CV PR-AUC': np.float64(0.9032), 'CV sd': np.float64(0.0287), 'fit s': 119}
+  B {'H': 48, 'model': 'RF', 'imbalance': 'smote', 'scaler': '-', 'params': '{"min_samples_leaf": 5}', 'CV PR-AUC': np.float64(0.9151), 'CV sd': np.float64(0.0344), 'calibration': 'platt', 'val Brier platt': np.float64(0.0071), 'val Brier isotonic': np.float64(0.0071), 'threshold': 0.452, 'PR-AUC': np.float64(0.9448), 'ROC-AUC': np.float64(0.9964), 'Brier': np.float64(0.0069), 'precision': 0.8677, 'recall': 0.8804, 'F1': 0.874, 'FPR': 0.0051, 'ECE': 0.0013, 'p = 0 (%)': 0.0, 'event recall': 1.0, 'median lead h': 44.5}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 63, "learning_rate": 0.05}', 'CV PR-AUC': np.float64(0.9368), 'CV sd': np.float64(0.0241), 'fit s': 46}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 63, "learning_rate": 0.1}', 'CV PR-AUC': np.float64(0.9377), 'CV sd': np.float64(0.0202), 'fit s': 45}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 15, "learning_rate": 0.05}', 'CV PR-AUC': np.float64(0.9255), 'CV sd': np.float64(0.0309), 'fit s': 22}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 15, "learning_rate": 0.1}', 'CV PR-AUC': np.float64(0.929), 'CV sd': np.float64(0.0276), 'fit s': 22}
+  B {'H': 48, 'model': 'LightGBM', 'imbalance': 'smote', 'scaler': '-', 'params': '{"num_leaves": 63, "learning_rate": 0.1}', 'CV PR-AUC': np.float64(0.9377), 'CV sd': np.float64(0.0202), 'calibration': 'platt', 'val Brier platt': np.float64(0.0068), 'val Brier isotonic': np.float64(0.0069), 'threshold': 0.4303, 'PR-AUC': np.float64(0.958), 'ROC-AUC': np.float64(0.998), 'Brier': np.float64(0.0063), 'precision': 0.8931, 'recall': 0.8656, 'F1': 0.8791, 'FPR': 0.0039, 'ECE': 0.0023, 'p = 0 (%)': 0.0, 'event recall': 1.0, 'median lead h': 45.0}
   B {'H': 48, 'model': 'R1 errors 24h', 'imbalance': '-', 'CV PR-AUC': nan, 'CV sd': nan, 'threshold': 2.0, 'PR-AUC': np.float64(0.2639), 'ROC-AUC': np.float64(0.739), 'Brier': nan, 'precision': 0.743, 'recall': 0.2352, 'F1': 0.3573, 'FPR': 0.0031, 'event recall': 0.5273, 'median lead h': 24.0}
-  B {'H': 72, 'model': 'LR', 'imbalance': 'smote', 'CV PR-AUC': np.float64(0.395), 'CV sd': np.float64(0.0358), 'calibration': 'isotonic', 'val Brier platt': np.float64(0.0381), 'val Brier isotonic': np.float64(0.0379), 'threshold': 0.2377, 'PR-AUC': np.float64(0.4282), 'ROC-AUC': np.float64(0.8211), 'Brier': np.float64(0.0391), 'precision': 0.4537, 'recall': 0.4302, 'F1': 0.4417, 'FPR': 0.0297, 'ECE': 0.0091, 'p = 0 (%)': 2.6791, 'event recall': 0.9907, 'median lead h': 33.0}
-  B {'H': 72, 'model': 'RF', 'imbalance': 'smote', 'CV PR-AUC': np.float64(0.7975), 'CV sd': np.float64(0.032), 'calibration': 'platt', 'val Brier platt': np.float64(0.0211), 'val Brier isotonic': np.float64(0.0213), 'threshold': 0.4482, 'PR-AUC': np.float64(0.8183), 'ROC-AUC': np.float64(0.9813), 'Brier': np.float64(0.0208), 'precision': 0.7782, 'recall': 0.6629, 'F1': 0.7159, 'FPR': 0.0108, 'ECE': 0.0056, 'p = 0 (%)': 0.0, 'event recall': 1.0, 'median lead h': 45.0}
-  B {'H': 72, 'model': 'LightGBM', 'imbalance': 'smote', 'CV PR-AUC': np.float64(0.7625), 'CV sd': np.float64(0.0279), 'calibration': 'isotonic', 'val Brier platt': np.float64(0.0223), 'val Brier isotonic': np.float64(0.022), 'threshold': 0.362, 'PR-AUC': np.float64(0.7772), 'ROC-AUC': np.float64(0.9779), 'Brier': np.float64(0.0225), 'precision': 0.645, 'recall': 0.7446, 'F1': 0.6912, 'FPR': 0.0235, 'ECE': 0.004, 'p = 0 (%)': 64.4961, 'event recall': 1.0, 'median lead h': 58.0}
+  grid {'model': 'LR', 'params': '{"C": 1.0}', 'CV PR-AUC': np.float64(0.395), 'CV sd': np.float64(0.0358), 'fit s': 6}
+  grid {'model': 'LR', 'params': '{"C": 0.1}', 'CV PR-AUC': np.float64(0.395), 'CV sd': np.float64(0.0357), 'fit s': 6}
+  grid {'model': 'LR', 'params': '{"C": 0.01}', 'CV PR-AUC': np.float64(0.3964), 'CV sd': np.float64(0.035), 'fit s': 5}
+  B {'H': 72, 'model': 'LR', 'imbalance': 'smote', 'scaler': 'StandardScaler', 'params': '{"C": 0.01}', 'CV PR-AUC': np.float64(0.3964), 'CV sd': np.float64(0.035), 'calibration': 'platt', 'val Brier platt': np.float64(0.0381), 'val Brier isotonic': np.float64(0.0379), 'threshold': 0.2418, 'PR-AUC': np.float64(0.441), 'ROC-AUC': np.float64(0.8214), 'Brier': np.float64(0.039), 'precision': 0.4546, 'recall': 0.4304, 'F1': 0.4421, 'FPR': 0.0296, 'ECE': 0.0099, 'p = 0 (%)': 0.0, 'event recall': 0.9907, 'median lead h': 33.0}
+  grid {'model': 'RF', 'params': '{"min_samples_leaf": 20}', 'CV PR-AUC': np.float64(0.7975), 'CV sd': np.float64(0.032), 'fit s': 96}
+  grid {'model': 'RF', 'params': '{"min_samples_leaf": 5}', 'CV PR-AUC': np.float64(0.796), 'CV sd': np.float64(0.0292), 'fit s': 92}
+  grid {'model': 'RF', 'params': '{"min_samples_leaf": 50}', 'CV PR-AUC': np.float64(0.7899), 'CV sd': np.float64(0.0345), 'fit s': 85}
+  B {'H': 72, 'model': 'RF', 'imbalance': 'smote', 'scaler': '-', 'params': '{"min_samples_leaf": 20}', 'CV PR-AUC': np.float64(0.7975), 'CV sd': np.float64(0.032), 'calibration': 'platt', 'val Brier platt': np.float64(0.0211), 'val Brier isotonic': np.float64(0.0213), 'threshold': 0.4505, 'PR-AUC': np.float64(0.8183), 'ROC-AUC': np.float64(0.9813), 'Brier': np.float64(0.0208), 'precision': 0.7782, 'recall': 0.6629, 'F1': 0.7159, 'FPR': 0.0108, 'ECE': 0.0056, 'p = 0 (%)': 0.0, 'event recall': 1.0, 'median lead h': 45.0}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 63, "learning_rate": 0.05}', 'CV PR-AUC': np.float64(0.7625), 'CV sd': np.float64(0.0279), 'fit s': 51}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 63, "learning_rate": 0.1}', 'CV PR-AUC': np.float64(0.7593), 'CV sd': np.float64(0.0228), 'fit s': 50}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 15, "learning_rate": 0.05}', 'CV PR-AUC': np.float64(0.7138), 'CV sd': np.float64(0.0434), 'fit s': 24}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 15, "learning_rate": 0.1}', 'CV PR-AUC': np.float64(0.713), 'CV sd': np.float64(0.0328), 'fit s': 23}
+  B {'H': 72, 'model': 'LightGBM', 'imbalance': 'smote', 'scaler': '-', 'params': '{"num_leaves": 63, "learning_rate": 0.05}', 'CV PR-AUC': np.float64(0.7625), 'CV sd': np.float64(0.0279), 'calibration': 'platt', 'val Brier platt': np.float64(0.0223), 'val Brier isotonic': np.float64(0.022), 'threshold': 0.3092, 'PR-AUC': np.float64(0.7952), 'ROC-AUC': np.float64(0.9785), 'Brier': np.float64(0.0224), 'precision': 0.645, 'recall': 0.7446, 'F1': 0.6912, 'FPR': 0.0235, 'ECE': 0.0049, 'p = 0 (%)': 0.0, 'event recall': 1.0, 'median lead h': 58.0}
   B {'H': 72, 'model': 'R1 errors 24h', 'imbalance': '-', 'CV PR-AUC': nan, 'CV sd': nan, 'threshold': 1.0, 'PR-AUC': np.float64(0.2072), 'ROC-AUC': np.float64(0.6596), 'Brier': nan, 'precision': 0.2297, 'recall': 0.3822, 'F1': 0.287, 'FPR': 0.0735, 'event recall': 1.0, 'median lead h': 24.0}
- H         model imbalance  CV PR-AUC  CV sd calibration  val Brier platt  val Brier isotonic  threshold  PR-AUC  ROC-AUC  Brier  precision  recall     F1    FPR    ECE  p = 0 (%)  event recall  median lead h
-24            LR     smote     0.8555 0.0185    isotonic           0.0047              0.0046     0.4318  0.8560   0.9981 0.0044     0.7712  0.9541 0.8530 0.0053 0.0009    96.4907        0.9912           24.0
-24            RF     smote     0.9992 0.0007       platt           0.0002              0.0002     0.2100  0.9986   1.0000 0.0003     0.9820  0.9955 0.9887 0.0003 0.0002     0.0000        1.0000           24.0
-24      LightGBM     smote     0.9977 0.0016       platt           0.0003              0.0003     0.0827  0.9996   1.0000 0.0003     0.9738  0.9974 0.9854 0.0005 0.0002     0.0000        1.0000           24.0
-24 R1 errors 24h         -        NaN    NaN         NaN              NaN                 NaN     2.0000  0.4631   0.9786    NaN     0.7417  0.4560 0.5648 0.0030    NaN        NaN        0.5088           24.0
-48            LR     smote     0.5309 0.0315       platt           0.0220              0.0221     0.2695  0.5857   0.9472 0.0219     0.5467  0.5935 0.5691 0.0187 0.0055     0.0000        1.0000           33.0
-48            RF     smote     0.9122 0.0307    isotonic           0.0073              0.0073     0.4505  0.9334   0.9957 0.0071     0.8663  0.8810 0.8736 0.0052 0.0014    67.9930        1.0000           44.0
-48      LightGBM     smote     0.9368 0.0241       platt           0.0069              0.0069     0.3844  0.9584   0.9980 0.0062     0.8787  0.8960 0.8873 0.0047 0.0022     0.0000        1.0000           46.0
-48 R1 errors 24h         -        NaN    NaN         NaN              NaN                 NaN     2.0000  0.2639   0.7390    NaN     0.7430  0.2352 0.3573 0.0031    NaN        NaN        0.5273           24.0
-72            LR     smote     0.3950 0.0358    isotonic           0.0381              0.0379     0.2377  0.4282   0.8211 0.0391     0.4537  0.4302 0.4417 0.0297 0.0091     2.6791        0.9907           33.0
-72            RF     smote     0.7975 0.0320       platt           0.0211              0.0213     0.4482  0.8183   0.9813 0.0208     0.7782  0.6629 0.7159 0.0108 0.0056     0.0000        1.0000           45.0
-72      LightGBM     smote     0.7625 0.0279    isotonic           0.0223              0.0220     0.3620  0.7772   0.9779 0.0225     0.6450  0.7446 0.6912 0.0235 0.0040    64.4961        1.0000           58.0
-72 R1 errors 24h         -        NaN    NaN         NaN              NaN                 NaN     1.0000  0.2072   0.6596    NaN     0.2297  0.3822 0.2870 0.0735    NaN        NaN        1.0000           24.0
-  C {'H': 24, 'component': 'comp1', 'model': 'RF', 'calibration': 'isotonic', 'test positives %': np.float32(0.4975812), 'PR-AUC': np.float64(0.9779), 'ROC-AUC': np.float64(0.9951), 'Brier': np.float64(0.0002), 'ECE': 0.0001}
-  C {'H': 24, 'component': 'comp2', 'model': 'RF', 'calibration': 'platt', 'test positives %': np.float32(0.7339323), 'PR-AUC': np.float64(1.0), 'ROC-AUC': np.float64(1.0), 'Brier': np.float64(0.0), 'ECE': 0.0001}
-  C {'H': 24, 'component': 'comp3', 'model': 'RF', 'calibration': 'isotonic', 'test positives %': np.float32(0.30684173), 'PR-AUC': np.float64(0.9694), 'ROC-AUC': np.float64(1.0), 'Brier': np.float64(0.0002), 'ECE': 0.0002}
-  C {'H': 24, 'component': 'comp4', 'model': 'RF', 'calibration': 'isotonic', 'test positives %': np.float32(0.4187975), 'PR-AUC': np.float64(0.9967), 'ROC-AUC': np.float64(1.0), 'Brier': np.float64(0.0), 'ECE': 0.0}
-  C {'H': 48, 'component': 'comp1', 'model': 'LightGBM', 'calibration': 'isotonic', 'test positives %': np.float32(0.93815887), 'PR-AUC': np.float64(0.9117), 'ROC-AUC': np.float64(0.9989), 'Brier': np.float64(0.0022), 'ECE': 0.0021}
-  C {'H': 48, 'component': 'comp2', 'model': 'LightGBM', 'calibration': 'platt', 'test positives %': np.float32(1.4884049), 'PR-AUC': np.float64(0.945), 'ROC-AUC': np.float64(0.9989), 'Brier': np.float64(0.0031), 'ECE': 0.0019}
-  C {'H': 48, 'component': 'comp3', 'model': 'LightGBM', 'calibration': 'isotonic', 'test positives %': np.float32(0.6156008), 'PR-AUC': np.float64(0.971), 'ROC-AUC': np.float64(0.9987), 'Brier': np.float64(0.0007), 'ECE': 0.0005}
-  C {'H': 48, 'component': 'comp4', 'model': 'LightGBM', 'calibration': 'platt', 'test positives %': np.float32(0.8186929), 'PR-AUC': np.float64(0.9735), 'ROC-AUC': np.float64(0.9988), 'Brier': np.float64(0.0011), 'ECE': 0.0006}
-  C {'H': 72, 'component': 'comp1', 'model': 'RF', 'calibration': 'isotonic', 'test positives %': np.float32(1.3538241), 'PR-AUC': np.float64(0.6817), 'ROC-AUC': np.float64(0.9847), 'Brier': np.float64(0.0065), 'ECE': 0.0013}
-  C {'H': 72, 'component': 'comp2', 'model': 'RF', 'calibration': 'platt', 'test positives %': np.float32(2.2687635), 'PR-AUC': np.float64(0.7472), 'ROC-AUC': np.float64(0.9818), 'Brier': np.float64(0.0103), 'ECE': 0.0033}
-  C {'H': 72, 'component': 'comp3', 'model': 'RF', 'calibration': 'platt', 'test positives %': np.float32(0.9220872), 'PR-AUC': np.float64(0.8193), 'ROC-AUC': np.float64(0.9965), 'Brier': np.float64(0.0034), 'ECE': 0.0006}
-  C {'H': 72, 'component': 'comp4', 'model': 'RF', 'calibration': 'platt', 'test positives %': np.float32(1.1944245), 'PR-AUC': np.float64(0.7459), 'ROC-AUC': np.float64(0.9926), 'Brier': np.float64(0.0056), 'ECE': 0.0025}
-rows violating p_24 <= p_48 <= p_72 before the cumulative max: {'any component': '30.4%', 'comp1': '3.3%', 'comp2': '28.4%', 'comp3': '0.6%', 'comp4': '63.4%'}
- H    model  violations before %  PR-AUC  Brier    ECE
-24       RF              30.4113  0.9986 0.0003 0.0002
-48 LightGBM              30.4113  0.9583 0.0061 0.0022
-72       RF              30.4113  0.8256 0.0206 0.0068
-  H=24: most likely component = failed component in 99.1% of 111 test failures
-  H=48: most likely component = failed component in 100.0% of 111 test failures
-  H=72: most likely component = failed component in 100.0% of 111 test failures
- H component    model calibration  test positives %  PR-AUC  ROC-AUC  Brier    ECE  right part 24 h before %
-24     comp1       RF    isotonic            0.4976  0.9779   0.9951 0.0002 0.0001                   99.0991
-24     comp2       RF       platt            0.7339  1.0000   1.0000 0.0000 0.0001                   99.0991
-24     comp3       RF    isotonic            0.3068  0.9694   1.0000 0.0002 0.0002                   99.0991
-24     comp4       RF    isotonic            0.4188  0.9967   1.0000 0.0000 0.0000                   99.0991
-48     comp1 LightGBM    isotonic            0.9382  0.9117   0.9989 0.0022 0.0021                  100.0000
-48     comp2 LightGBM       platt            1.4884  0.9450   0.9989 0.0031 0.0019                  100.0000
-48     comp3 LightGBM    isotonic            0.6156  0.9710   0.9987 0.0007 0.0005                  100.0000
-48     comp4 LightGBM       platt            0.8187  0.9735   0.9988 0.0011 0.0006                  100.0000
-72     comp1       RF    isotonic            1.3538  0.6817   0.9847 0.0065 0.0013                  100.0000
-72     comp2       RF       platt            2.2688  0.7472   0.9818 0.0103 0.0033                  100.0000
-72     comp3       RF       platt            0.9221  0.8193   0.9965 0.0034 0.0006                  100.0000
-72     comp4       RF       platt            1.1944  0.7459   0.9926 0.0056 0.0025                  100.0000
+ H         model imbalance         scaler                                    params  CV PR-AUC  CV sd calibration  val Brier platt  val Brier isotonic  threshold  PR-AUC  ROC-AUC  Brier  precision  recall     F1    FPR    ECE  p = 0 (%)  event recall  median lead h
+24            LR     smote StandardScaler                                {"C": 1.0}     0.8555 0.0185       platt           0.0047              0.0046     0.2639  0.8679   0.9981 0.0046     0.7712  0.9541 0.8530 0.0053 0.0027        0.0        0.9912           24.0
+24            RF     smote              -                  {"min_samples_leaf": 20}     0.9992 0.0007       platt           0.0002              0.0002     0.2359  0.9986   1.0000 0.0003     0.9820  0.9955 0.9887 0.0003 0.0005        0.0        1.0000           24.0
+24      LightGBM     smote              -  {"num_leaves": 15, "learning_rate": 0.1}     0.9998 0.0001       platt           0.0002              0.0002     0.4558  0.9998   1.0000 0.0002     0.9907  0.9974 0.9941 0.0002 0.0003        0.0        1.0000           24.0
+24 R1 errors 24h         -            NaN                                       NaN        NaN    NaN         NaN              NaN                 NaN     2.0000  0.4631   0.9786    NaN     0.7417  0.4560 0.5648 0.0030    NaN        NaN        0.5088           24.0
+48            LR     smote StandardScaler                               {"C": 0.01}     0.5328 0.0305       platt           0.0220              0.0221     0.2648  0.5862   0.9472 0.0219     0.5430  0.5952 0.5679 0.0190 0.0055        0.0        1.0000           33.0
+48            RF     smote              -                   {"min_samples_leaf": 5}     0.9151 0.0344       platt           0.0071              0.0071     0.4520  0.9448   0.9964 0.0069     0.8677  0.8804 0.8740 0.0051 0.0013        0.0        1.0000           44.5
+48      LightGBM     smote              -  {"num_leaves": 63, "learning_rate": 0.1}     0.9377 0.0202       platt           0.0068              0.0069     0.4303  0.9580   0.9980 0.0063     0.8931  0.8656 0.8791 0.0039 0.0023        0.0        1.0000           45.0
+48 R1 errors 24h         -            NaN                                       NaN        NaN    NaN         NaN              NaN                 NaN     2.0000  0.2639   0.7390    NaN     0.7430  0.2352 0.3573 0.0031    NaN        NaN        0.5273           24.0
+72            LR     smote StandardScaler                               {"C": 0.01}     0.3964 0.0350       platt           0.0381              0.0379     0.2418  0.4410   0.8214 0.0390     0.4546  0.4304 0.4421 0.0296 0.0099        0.0        0.9907           33.0
+72            RF     smote              -                  {"min_samples_leaf": 20}     0.7975 0.0320       platt           0.0211              0.0213     0.4505  0.8183   0.9813 0.0208     0.7782  0.6629 0.7159 0.0108 0.0056        0.0        1.0000           45.0
+72      LightGBM     smote              - {"num_leaves": 63, "learning_rate": 0.05}     0.7625 0.0279       platt           0.0223              0.0220     0.3092  0.7952   0.9785 0.0224     0.6450  0.7446 0.6912 0.0235 0.0049        0.0        1.0000           58.0
+72 R1 errors 24h         -            NaN                                       NaN        NaN    NaN         NaN              NaN                 NaN     1.0000  0.2072   0.6596    NaN     0.2297  0.3822 0.2870 0.0735    NaN        NaN        1.0000           24.0
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 63, "learning_rate": 0.05}', 'CV PR-AUC': np.float64(0.9988), 'CV sd': np.float64(0.0014), 'fit s': 32}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 63, "learning_rate": 0.1}', 'CV PR-AUC': np.float64(0.998), 'CV sd': np.float64(0.0025), 'fit s': 23}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 15, "learning_rate": 0.05}', 'CV PR-AUC': np.float64(0.9986), 'CV sd': np.float64(0.0017), 'fit s': 19}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 15, "learning_rate": 0.1}', 'CV PR-AUC': np.float64(0.9974), 'CV sd': np.float64(0.0035), 'fit s': 17}
+  C {'H': 24, 'component': 'comp1', 'model': 'LightGBM', 'params': '{"num_leaves": 63, "learning_rate": 0.05}', 'CV PR-AUC': np.float64(0.9988), 'calibration': 'platt', 'test positives %': np.float32(0.4975812), 'PR-AUC': np.float64(0.9911), 'ROC-AUC': np.float64(0.9999), 'Brier': np.float64(0.0002), 'ECE': 0.0001}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 63, "learning_rate": 0.05}', 'CV PR-AUC': np.float64(1.0), 'CV sd': np.float64(0.0), 'fit s': 22}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 63, "learning_rate": 0.1}', 'CV PR-AUC': np.float64(1.0), 'CV sd': np.float64(0.0), 'fit s': 17}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 15, "learning_rate": 0.05}', 'CV PR-AUC': np.float64(1.0), 'CV sd': np.float64(0.0), 'fit s': 19}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 15, "learning_rate": 0.1}', 'CV PR-AUC': np.float64(1.0), 'CV sd': np.float64(0.0), 'fit s': 15}
+  C {'H': 24, 'component': 'comp2', 'model': 'LightGBM', 'params': '{"num_leaves": 63, "learning_rate": 0.05}', 'CV PR-AUC': np.float64(1.0), 'calibration': 'platt', 'test positives %': np.float32(0.7339323), 'PR-AUC': np.float64(1.0), 'ROC-AUC': np.float64(1.0), 'Brier': np.float64(0.0001), 'ECE': 0.0002}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 63, "learning_rate": 0.05}', 'CV PR-AUC': np.float64(0.998), 'CV sd': np.float64(0.0028), 'fit s': 28}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 63, "learning_rate": 0.1}', 'CV PR-AUC': np.float64(0.9977), 'CV sd': np.float64(0.0033), 'fit s': 20}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 15, "learning_rate": 0.05}', 'CV PR-AUC': np.float64(0.9979), 'CV sd': np.float64(0.0029), 'fit s': 19}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 15, "learning_rate": 0.1}', 'CV PR-AUC': np.float64(0.9974), 'CV sd': np.float64(0.0037), 'fit s': 16}
+  C {'H': 24, 'component': 'comp3', 'model': 'LightGBM', 'params': '{"num_leaves": 63, "learning_rate": 0.05}', 'CV PR-AUC': np.float64(0.998), 'calibration': 'platt', 'test positives %': np.float32(0.30684173), 'PR-AUC': np.float64(1.0), 'ROC-AUC': np.float64(1.0), 'Brier': np.float64(0.0), 'ECE': 0.0001}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 63, "learning_rate": 0.05}', 'CV PR-AUC': np.float64(0.9995), 'CV sd': np.float64(0.0008), 'fit s': 29}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 63, "learning_rate": 0.1}', 'CV PR-AUC': np.float64(0.9996), 'CV sd': np.float64(0.0006), 'fit s': 20}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 15, "learning_rate": 0.05}', 'CV PR-AUC': np.float64(0.9995), 'CV sd': np.float64(0.0008), 'fit s': 19}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 15, "learning_rate": 0.1}', 'CV PR-AUC': np.float64(0.9996), 'CV sd': np.float64(0.0006), 'fit s': 15}
+  C {'H': 24, 'component': 'comp4', 'model': 'LightGBM', 'params': '{"num_leaves": 63, "learning_rate": 0.1}', 'CV PR-AUC': np.float64(0.9996), 'calibration': 'platt', 'test positives %': np.float32(0.4187975), 'PR-AUC': np.float64(0.9986), 'ROC-AUC': np.float64(1.0), 'Brier': np.float64(0.0), 'ECE': 0.0001}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 63, "learning_rate": 0.05}', 'CV PR-AUC': np.float64(0.9008), 'CV sd': np.float64(0.0249), 'fit s': 43}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 63, "learning_rate": 0.1}', 'CV PR-AUC': np.float64(0.9012), 'CV sd': np.float64(0.0282), 'fit s': 35}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 15, "learning_rate": 0.05}', 'CV PR-AUC': np.float64(0.8844), 'CV sd': np.float64(0.0232), 'fit s': 24}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 15, "learning_rate": 0.1}', 'CV PR-AUC': np.float64(0.8817), 'CV sd': np.float64(0.0344), 'fit s': 23}
+  C {'H': 48, 'component': 'comp1', 'model': 'LightGBM', 'params': '{"num_leaves": 63, "learning_rate": 0.1}', 'CV PR-AUC': np.float64(0.9012), 'calibration': 'platt', 'test positives %': np.float32(0.93815887), 'PR-AUC': np.float64(0.6335), 'ROC-AUC': np.float64(0.9802), 'Brier': np.float64(0.0056), 'ECE': 0.0026}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 63, "learning_rate": 0.05}', 'CV PR-AUC': np.float64(0.9236), 'CV sd': np.float64(0.0327), 'fit s': 47}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 63, "learning_rate": 0.1}', 'CV PR-AUC': np.float64(0.9234), 'CV sd': np.float64(0.0315), 'fit s': 41}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 15, "learning_rate": 0.05}', 'CV PR-AUC': np.float64(0.9133), 'CV sd': np.float64(0.0299), 'fit s': 24}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 15, "learning_rate": 0.1}', 'CV PR-AUC': np.float64(0.9121), 'CV sd': np.float64(0.0316), 'fit s': 24}
+  C {'H': 48, 'component': 'comp2', 'model': 'LightGBM', 'params': '{"num_leaves": 63, "learning_rate": 0.05}', 'CV PR-AUC': np.float64(0.9236), 'calibration': 'platt', 'test positives %': np.float32(1.4884049), 'PR-AUC': np.float64(0.945), 'ROC-AUC': np.float64(0.9989), 'Brier': np.float64(0.003), 'ECE': 0.0019}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 63, "learning_rate": 0.05}', 'CV PR-AUC': np.float64(0.9544), 'CV sd': np.float64(0.0081), 'fit s': 40}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 63, "learning_rate": 0.1}', 'CV PR-AUC': np.float64(0.951), 'CV sd': np.float64(0.0104), 'fit s': 28}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 15, "learning_rate": 0.05}', 'CV PR-AUC': np.float64(0.9521), 'CV sd': np.float64(0.0046), 'fit s': 24}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 15, "learning_rate": 0.1}', 'CV PR-AUC': np.float64(0.9297), 'CV sd': np.float64(0.0307), 'fit s': 23}
+  C {'H': 48, 'component': 'comp3', 'model': 'LightGBM', 'params': '{"num_leaves": 63, "learning_rate": 0.05}', 'CV PR-AUC': np.float64(0.9544), 'calibration': 'platt', 'test positives %': np.float32(0.6156008), 'PR-AUC': np.float64(0.9825), 'ROC-AUC': np.float64(0.9998), 'Brier': np.float64(0.0008), 'ECE': 0.0005}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 63, "learning_rate": 0.05}', 'CV PR-AUC': np.float64(0.9521), 'CV sd': np.float64(0.0228), 'fit s': 44}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 63, "learning_rate": 0.1}', 'CV PR-AUC': np.float64(0.9534), 'CV sd': np.float64(0.0201), 'fit s': 33}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 15, "learning_rate": 0.05}', 'CV PR-AUC': np.float64(0.9598), 'CV sd': np.float64(0.0143), 'fit s': 24}
+  grid {'model': 'LightGBM', 'params': '{"num_leaves": 15, "learning_rate": 0.1}', 'CV PR-AUC': np.float64(0.959), 'CV sd': np.float64(0.0171), 'fit s': 24}
+  C {'H': 48, 'component': 'comp4', 'model': 'LightGBM', 'params': '{"num_leaves": 15, "learning_rate": 0.05}', 'CV PR-AUC': np.float64(0.9598), 'calibration': 'platt', 'test positives %': np.float32(0.8186929), 'PR-AUC': np.float64(0.9699), 'ROC-AUC': np.float64(0.9996), 'Brier': np.float64(0.0012), 'ECE': 0.0009}
+  grid {'model': 'RF', 'params': '{"min_samples_leaf": 20}', 'CV PR-AUC': np.float64(0.6794), 'CV sd': np.float64(0.0371), 'fit s': 82}
+  grid {'model': 'RF', 'params': '{"min_samples_leaf": 5}', 'CV PR-AUC': np.float64(0.6735), 'CV sd': np.float64(0.0375), 'fit s': 80}
+  grid {'model': 'RF', 'params': '{"min_samples_leaf": 50}', 'CV PR-AUC': np.float64(0.678), 'CV sd': np.float64(0.0373), 'fit s': 79}
+  C {'H': 72, 'component': 'comp1', 'model': 'RF', 'params': '{"min_samples_leaf": 20}', 'CV PR-AUC': np.float64(0.6794), 'calibration': 'platt', 'test positives %': np.float32(1.3538241), 'PR-AUC': np.float64(0.7059), 'ROC-AUC': np.float64(0.9849), 'Brier': np.float64(0.0064), 'ECE': 0.0015}
+  grid {'model': 'RF', 'params': '{"min_samples_leaf": 20}', 'CV PR-AUC': np.float64(0.6986), 'CV sd': np.float64(0.0434), 'fit s': 82}
+  grid {'model': 'RF', 'params': '{"min_samples_leaf": 5}', 'CV PR-AUC': np.float64(0.691), 'CV sd': np.float64(0.0414), 'fit s': 87}
+  grid {'model': 'RF', 'params': '{"min_samples_leaf": 50}', 'CV PR-AUC': np.float64(0.7004), 'CV sd': np.float64(0.0432), 'fit s': 80}
+  C {'H': 72, 'component': 'comp2', 'model': 'RF', 'params': '{"min_samples_leaf": 50}', 'CV PR-AUC': np.float64(0.7004), 'calibration': 'platt', 'test positives %': np.float32(2.2687635), 'PR-AUC': np.float64(0.7399), 'ROC-AUC': np.float64(0.9825), 'Brier': np.float64(0.0105), 'ECE': 0.0029}
+  grid {'model': 'RF', 'params': '{"min_samples_leaf": 20}', 'CV PR-AUC': np.float64(0.7643), 'CV sd': np.float64(0.0232), 'fit s': 62}
+  grid {'model': 'RF', 'params': '{"min_samples_leaf": 5}', 'CV PR-AUC': np.float64(0.7646), 'CV sd': np.float64(0.0269), 'fit s': 72}
+  grid {'model': 'RF', 'params': '{"min_samples_leaf": 50}', 'CV PR-AUC': np.float64(0.7627), 'CV sd': np.float64(0.0253), 'fit s': 61}
+  C {'H': 72, 'component': 'comp3', 'model': 'RF', 'params': '{"min_samples_leaf": 5}', 'CV PR-AUC': np.float64(0.7646), 'calibration': 'platt', 'test positives %': np.float32(0.9220872), 'PR-AUC': np.float64(0.8161), 'ROC-AUC': np.float64(0.9957), 'Brier': np.float64(0.0034), 'ECE': 0.001}
+  grid {'model': 'RF', 'params': '{"min_samples_leaf": 20}', 'CV PR-AUC': np.float64(0.7631), 'CV sd': np.float64(0.0355), 'fit s': 67}
+  grid {'model': 'RF', 'params': '{"min_samples_leaf": 5}', 'CV PR-AUC': np.float64(0.7538), 'CV sd': np.float64(0.0325), 'fit s': 68}
+  grid {'model': 'RF', 'params': '{"min_samples_leaf": 50}', 'CV PR-AUC': np.float64(0.7543), 'CV sd': np.float64(0.0347), 'fit s': 63}
+  C {'H': 72, 'component': 'comp4', 'model': 'RF', 'params': '{"min_samples_leaf": 20}', 'CV PR-AUC': np.float64(0.7631), 'calibration': 'platt', 'test positives %': np.float32(1.1944245), 'PR-AUC': np.float64(0.7459), 'ROC-AUC': np.float64(0.9926), 'Brier': np.float64(0.0055), 'ECE': 0.0026}
+ H component    model                                    params  CV PR-AUC calibration  test positives %  PR-AUC  ROC-AUC  Brier    ECE
+24     comp1 LightGBM {"num_leaves": 63, "learning_rate": 0.05}     0.9988       platt            0.4976  0.9911   0.9999 0.0002 0.0001
+24     comp2 LightGBM {"num_leaves": 63, "learning_rate": 0.05}     1.0000       platt            0.7339  1.0000   1.0000 0.0001 0.0002
+24     comp3 LightGBM {"num_leaves": 63, "learning_rate": 0.05}     0.9980       platt            0.3068  1.0000   1.0000 0.0000 0.0001
+24     comp4 LightGBM  {"num_leaves": 63, "learning_rate": 0.1}     0.9996       platt            0.4188  0.9986   1.0000 0.0000 0.0001
+48     comp1 LightGBM  {"num_leaves": 63, "learning_rate": 0.1}     0.9012       platt            0.9382  0.6335   0.9802 0.0056 0.0026
+48     comp2 LightGBM {"num_leaves": 63, "learning_rate": 0.05}     0.9236       platt            1.4884  0.9450   0.9989 0.0030 0.0019
+48     comp3 LightGBM {"num_leaves": 63, "learning_rate": 0.05}     0.9544       platt            0.6156  0.9825   0.9998 0.0008 0.0005
+48     comp4 LightGBM {"num_leaves": 15, "learning_rate": 0.05}     0.9598       platt            0.8187  0.9699   0.9996 0.0012 0.0009
+72     comp1       RF                  {"min_samples_leaf": 20}     0.6794       platt            1.3538  0.7059   0.9849 0.0064 0.0015
+72     comp2       RF                  {"min_samples_leaf": 50}     0.7004       platt            2.2688  0.7399   0.9825 0.0105 0.0029
+72     comp3       RF                   {"min_samples_leaf": 5}     0.7646       platt            0.9221  0.8161   0.9957 0.0034 0.0010
+72     comp4       RF                  {"min_samples_leaf": 20}     0.7631       platt            1.1944  0.7459   0.9926 0.0055 0.0026
+rows violating p_24 <= p_48 <= p_72 before the cumulative max: {'any component': '43.6%', 'comp1': '74.0%', 'comp2': '58.7%', 'comp3': '64.3%', 'comp4': '78.4%'}
+ H    model                                   params  violations before %  PR-AUC  Brier    ECE
+24 LightGBM {"num_leaves": 15, "learning_rate": 0.1}              43.6145  0.9998 0.0002 0.0003
+48 LightGBM {"num_leaves": 63, "learning_rate": 0.1}              43.6145  0.9590 0.0062 0.0023
+72       RF                 {"min_samples_leaf": 20}              43.6145  0.8265 0.0205 0.0068
+.venv/bin/python -W ignore src/train.py  20056.95s user 853.07s system 552% cpu 1:03:04.76 total

@@ -11,8 +11,8 @@ E. Right part: share of test failures whose most likely component (from train.py
    per-component predictions) is the one that failed, 24-47 h before the failure; before ~T-24 h the
    matching error is not yet logged, so this checks the identification without the error artefact.
 
-All parts use LightGBM + SMOTE (the best Stage A configuration) on the selected features, trained on the
-training block only. Every choice (threshold, ranking, k) is made on validation; test is reported.
+All parts use LightGBM + SMOTE (the best Stage A configuration, default hyperparameters, so scenarios are
+compared with one fixed model) on the selected features, trained on the training block only. Every choice (threshold, ranking, k) is made on validation; test is reported.
 Usage: .venv/bin/python src/ablation.py [A|B|C|D|E ...]   (E only needs train.py's predictions)  ->  results/e1b_*.csv
 """
 import sys
@@ -23,7 +23,8 @@ import pandas as pd
 from sklearn.metrics import average_precision_score
 
 from config import COMPS, DATA, FEATURES, HORIZONS, PREDICTIONS, RES_E1, RES_E1B, SEED, SENSORS, VAL_END
-from train import best_threshold, event_metrics, make, split
+from evaluation import best_threshold, event_metrics
+from modelling import make, score, split
 
 FAMILIES = {
     "sensor windows": lambda c: c.split("_")[0] in SENSORS and "hours_since" not in c,
@@ -45,7 +46,7 @@ def fit_eval(df, h, feats):
     y = f"y_{h}"
     t0 = time.time()
     model = make("LightGBM", "smote").fit(tr[feats], tr[y])
-    pv, pt = model.predict_proba(va[feats])[:, 1], model.predict_proba(te[feats])[:, 1]
+    pv, pt = score(model, va[feats]), score(model, te[feats])
     thr = best_threshold(va[y], pv)
     ev, lead = event_metrics(te, pt, thr, h)
     return model, {"H": h, "n features": len(feats), "val PR-AUC": average_precision_score(va[y], pv),
@@ -74,14 +75,14 @@ def permutation_importance(model, va, feats, y, rng):
     pos, neg = va[va[y] == 1], va[va[y] == 0]
     s = pd.concat([pos, neg.sample(min(30_000, len(neg)), random_state=SEED)])
     X, yy = s[feats].copy(), s[y].to_numpy()
-    base = average_precision_score(yy, model.predict_proba(X)[:, 1])
+    base = average_precision_score(yy, score(model, X))
     imp = {}
     for c in feats:
         drops = []
         for _ in range(2):
             Xp = X.copy()
             Xp[c] = rng.permutation(Xp[c].to_numpy())
-            drops.append(base - average_precision_score(yy, model.predict_proba(Xp)[:, 1]))
+            drops.append(base - average_precision_score(yy, score(model, Xp)))
         imp[c] = float(np.mean(drops))
     return pd.Series(imp)
 
@@ -145,8 +146,8 @@ def part_c(df, feats):
 
     # when does the warning appear? alert rate of the 72 h model on test rows, by hours left to the failure
     _, va, te = split(df, 72)
-    thr = best_threshold(va["y_72"], model72.predict_proba(va[feats])[:, 1])
-    te = te.assign(ttf=ttf.loc[te.index], p=model72.predict_proba(te[feats])[:, 1])
+    thr = best_threshold(va["y_72"], score(model72, va[feats]))
+    te = te.assign(ttf=ttf.loc[te.index], p=score(model72, te[feats]))
     bins = list(range(0, 169, 12))
     near = te[te.ttf <= 168].assign(bin=lambda d: pd.cut(d.ttf, bins, right=True))
     far = te[te.ttf.isna() | (te.ttf > 168)]
@@ -174,8 +175,8 @@ def part_d(df, feats):
     # 2) sensors-only 72 h model: alert rate by hours left (threshold on validation)
     sens = [c for c in feats if family(c) in ("sensor windows", "sensor extremes")]
     model = make("LightGBM", "smote").fit(tr[sens], tr["y_72"])
-    thr = best_threshold(va["y_72"], model.predict_proba(va[sens])[:, 1])
-    t = te.assign(ttf=ttf.loc[te.index], p=model.predict_proba(te[sens])[:, 1])
+    thr = best_threshold(va["y_72"], score(model, va[sens]))
+    t = te.assign(ttf=ttf.loc[te.index], p=score(model, te[sens]))
     near_t = t[t.ttf <= 168].assign(bin=lambda x: pd.cut(x.ttf, bins).map(label))
     shift["sensors-only alert rate (test)"] = near_t.groupby("bin", sort=False).p.apply(lambda p: (p >= thr).mean())
     shift = shift.reindex([f"({lo}, {lo + 12}] h" for lo in bins[:-1]])

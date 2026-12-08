@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Corre o pipeline completo pela ordem certa. Ver COMO_CORRER.md.
-# Uso:  ./run_all.sh            (tudo, ~45 min)   |   Docker: docker compose run --rm modelo [rapido]
-#       ./run_all.sh rapido     (só features + E1, ~25 min)
+# Uso:  ./run_all.sh            (tudo, ~1 h 30)   |   Docker: docker compose run --rm modelo [rapido]
+#       ./run_all.sh rapido     (só features + E1, ~65 min)
 set -euo pipefail
 cd "$(dirname "$0")"
 PY="${PYTHON:-.venv/bin/python}"     # no Docker: PYTHON=python (definido no Dockerfile)
