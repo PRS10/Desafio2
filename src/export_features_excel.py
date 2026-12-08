@@ -5,7 +5,7 @@ Usage: .venv/bin/python src/export_features_excel.py
 import pandas as pd
 from openpyxl.styles import Font
 
-from config import COMPS, ERRORS, HORIZONS, RESULTS, SENSORS
+from config import COMPS, ERRORS, HORIZONS, RES_DATA, RES_E1, SENSORS
 
 X, X3 = 8, 24
 rows = []
@@ -70,13 +70,13 @@ for h in HORIZONS:
         add(f"y_{h}_{c}", "Label", f"1 se o {c} falha em (t, t+{h} h]; NaN se t+{h} h passa o fim dos dados", "failures")
 
 df = pd.DataFrame(rows)
-selected = set(pd.read_csv(RESULTS / "selected_features.csv")["feature"])
+selected = set(pd.read_csv(RES_E1 / "selected_features.csv")["feature"])
 is_feat = ~df["grupo"].isin(["Identificação", "Label"])
 df["selecionada"] = ""
 df.loc[is_feat, "selecionada"] = df.loc[is_feat, "feature"].isin(selected).map({True: "sim", False: "não"})
 df.insert(0, "#", range(1, len(df) + 1))
 
-out = RESULTS / "features.xlsx"
+out = RES_DATA / "features.xlsx"
 summary = df[is_feat].groupby("grupo", sort=False).size().rename("nº features").reset_index()
 with pd.ExcelWriter(out, engine="openpyxl") as w:
     df.to_excel(w, sheet_name="features", index=False)

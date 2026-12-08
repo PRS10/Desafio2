@@ -11,16 +11,18 @@ import sys
 import time
 
 import matplotlib
+from config import USE_TEX
 matplotlib.use("Agg")
-matplotlib.rcParams.update({"text.usetex": True, "font.family": "serif",   # same font as the LNCS paper
-                            "font.serif": ["Computer Modern Roman"], "pdf.fonttype": 42})
+if USE_TEX:   # same font as the LNCS paper
+    matplotlib.rcParams.update({"text.usetex": True, "font.family": "serif", "font.serif": ["Computer Modern Roman"]})
+matplotlib.rcParams["pdf.fonttype"] = 42
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import shap  # noqa: E402
 from joblib import Parallel, delayed  # noqa: E402
 
-from config import FEATURES, RESULTS, SEED  # noqa: E402
+from config import FEATURES, RES_E1, RES_SHAP, SEED  # noqa: E402
 from train import make, split  # noqa: E402
 
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 500   # test rows per class for the global plots
@@ -41,8 +43,8 @@ def top_factors(row_shap, row_x, k=3):
 
 def main():
     df = pd.read_pickle(FEATURES)
-    feats = pd.read_csv(RESULTS / "selected_features.csv")["feature"].tolist()
-    e1 = pd.read_csv(RESULTS / "e1_stageB_models.csv")
+    feats = pd.read_csv(RES_E1 / "selected_features.csv")["feature"].tolist()
+    e1 = pd.read_csv(RES_E1 / "e1_stageB_models.csv")
     chosen = e1.loc[e1.groupby("H")["CV PR-AUC"].idxmax()]
     glob, local = {}, []
     for _, c in chosen.iterrows():
@@ -54,14 +56,14 @@ def main():
         sv = shap_values(model, sample[feats])
         print(f"H={h} {c.model}: SHAP on {len(sample)} rows in {time.time() - t0:.0f}s")
         glob[f"{h}h ({c.model})"] = pd.Series(np.abs(sv).mean(0), feats)
-        names = [f.replace("_", r"\_") for f in feats]   # "_" is special in LaTeX
+        names = [f.replace("_", r"\_") for f in feats] if USE_TEX else feats   # "_" is special in LaTeX
         shap.summary_plot(sv, sample[feats], feature_names=names, max_display=12, show=False, plot_size=(4.4, 3.2))
         plt.title(f"SHAP, failure within {h} h ({c.model})", fontsize=9)
         for ax in plt.gcf().axes:   # shap hard-codes 13 pt labels; match the paper's 9 pt captions
             ax.tick_params(labelsize=8)
             ax.xaxis.label.set_size(8); ax.yaxis.label.set_size(8)
         for ext, kw in (("pdf", {}), ("png", {"dpi": 200})):
-            plt.savefig(RESULTS / f"shap_beeswarm_{h}h.{ext}", bbox_inches="tight", **kw)
+            plt.savefig(RES_SHAP / f"shap_beeswarm_{h}h.{ext}", bbox_inches="tight", **kw)
         plt.close()
 
         # local: the 5 riskiest machines at the first test hour of 1 December
@@ -75,8 +77,8 @@ def main():
                           "failed within H": int(r[y]), "top factors": top_factors(s, r[feats])})
     g = pd.DataFrame(glob)
     g = g.loc[g.max(axis=1).sort_values(ascending=False).index]
-    g.to_csv(RESULTS / "shap_global.csv")
-    pd.DataFrame(local).to_csv(RESULTS / "shap_local_example.csv", index=False)
+    g.to_csv(RES_SHAP / "shap_global.csv")
+    pd.DataFrame(local).to_csv(RES_SHAP / "shap_local_example.csv", index=False)
     print((g / g.sum()).head(12).round(3).to_string())
     print(pd.DataFrame(local).to_string(index=False))
 

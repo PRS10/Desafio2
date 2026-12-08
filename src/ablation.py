@@ -7,10 +7,13 @@ C. Horizon: PR-AUC for H = 24..168 h, and the alert rate of the 72 h model as a 
    hours left until the failure (when does the warning signal appear?).
 D. Same question without the label effect: model-free shift of each sensor's 24 h mean by hours left to
    the failure (training block), and the alert rate of a sensors-only 72 h model.
+E. Right part: share of test failures whose most likely component (from train.py's calibrated
+   per-component predictions) is the one that failed, 24-47 h before the failure; before ~T-24 h the
+   matching error is not yet logged, so this checks the identification without the error artefact.
 
 All parts use LightGBM + SMOTE (the best Stage A configuration) on the selected features, trained on the
 training block only. Every choice (threshold, ranking, k) is made on validation; test is reported.
-Usage: .venv/bin/python src/ablation.py [A|B|C|D ...]  ->  results/e1b_*.csv
+Usage: .venv/bin/python src/ablation.py [A|B|C|D|E ...]   (E only needs train.py's predictions)  ->  results/e1b_*.csv
 """
 import sys
 import time
@@ -19,7 +22,7 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import average_precision_score
 
-from config import DATA, FEATURES, HORIZONS, RESULTS, SEED, SENSORS
+from config import COMPS, DATA, FEATURES, HORIZONS, PREDICTIONS, RES_E1, RES_E1B, SEED, SENSORS, VAL_END
 from train import best_threshold, event_metrics, make, split
 
 FAMILIES = {
@@ -62,7 +65,7 @@ def part_a(df, feats):
             rows.append({"scenario": name, **fit_eval(df, h, cols)[1]})
             print("  A", {k: (round(v, 4) if isinstance(v, float) else v) for k, v in rows[-1].items()}, flush=True)
     out = pd.DataFrame(rows)
-    out.to_csv(RESULTS / "e1b_scenarios.csv", index=False)
+    out.to_csv(RES_E1B / "e1b_scenarios.csv", index=False)
     print(out.pivot(index="scenario", columns="H", values="test PR-AUC").loc[list(scen)].round(3).to_string())
 
 
@@ -105,9 +108,9 @@ def part_b(df, feats):
     for h in HORIZONS:   # refit without them: is the result the same?
         rows.append({"subset": f"without {len(useless)} never-useful", **fit_eval(df, h, [c for c in feats if c not in useless])[1]})
         print("  B", {k: (round(v, 4) if isinstance(v, float) else v) for k, v in rows[-1].items()}, flush=True)
-    imp.sort_values(f"H{HORIZONS[-1]}", ascending=False).to_csv(RESULTS / "e1b_permutation_importance.csv")
+    imp.sort_values(f"H{HORIZONS[-1]}", ascending=False).to_csv(RES_E1B / "e1b_permutation_importance.csv")
     out = pd.DataFrame(rows)
-    out.to_csv(RESULTS / "e1b_feature_subsets.csv", index=False)
+    out.to_csv(RES_E1B / "e1b_feature_subsets.csv", index=False)
     print(out.pivot(index="subset", columns="H", values="test PR-AUC").round(3).to_string())
 
 
@@ -138,7 +141,7 @@ def part_c(df, feats):
             model72 = model
     out = pd.DataFrame(rows)
     out["PR-AUC / positive rate"] = out["test PR-AUC"] / (out["test positives %"] / 100)
-    out.to_csv(RESULTS / "e1b_horizons.csv", index=False)
+    out.to_csv(RES_E1B / "e1b_horizons.csv", index=False)
 
     # when does the warning appear? alert rate of the 72 h model on test rows, by hours left to the failure
     _, va, te = split(df, 72)
@@ -151,7 +154,7 @@ def part_c(df, feats):
                                                  median_score=("p", "median"))
     det.index = [f"({iv.left}, {iv.right}] h" for iv in det.index]
     det.loc["> 168 h or none"] = [len(far), (far.p >= thr).mean(), far.p.median()]
-    det.to_csv(RESULTS / "e1b_alert_by_time_to_failure.csv")
+    det.to_csv(RES_E1B / "e1b_alert_by_time_to_failure.csv")
     print(out.round(3).to_string(index=False))
     print(det.round(3).to_string())
 
@@ -177,14 +180,33 @@ def part_d(df, feats):
     shift["sensors-only alert rate (test)"] = near_t.groupby("bin", sort=False).p.apply(lambda p: (p >= thr).mean())
     shift = shift.reindex([f"({lo}, {lo + 12}] h" for lo in bins[:-1]])
     shift.loc["> 168 h or none", "sensors-only alert rate (test)"] = (t.loc[t.ttf.isna() | (t.ttf > 168), "p"] >= thr).mean()
-    shift.to_csv(RESULTS / "e1b_sensor_signal_by_time_to_failure.csv")
+    shift.to_csv(RES_E1B / "e1b_sensor_signal_by_time_to_failure.csv")
     print(shift.round(3).to_string())
 
 
+def part_e(df=None, feats=None):
+    P = pd.read_pickle(PREDICTIONS).set_index(["machineID", "datetime"])
+    fail = pd.read_csv(DATA / "PdM_failures.csv", parse_dates=["datetime"])
+    rows = []
+    for lead in (24, 30, 36, 42, 47):
+        ev = fail[fail.datetime >= VAL_END + pd.Timedelta(hours=lead)].groupby(["machineID", "datetime"])["failure"].apply(set)
+        for h in HORIZONS:
+            if lead >= h:
+                continue
+            cols = [f"p_{h}_{c}" for c in COMPS]
+            hits = [COMPS[int(np.argmax(P.loc[(m, T - pd.Timedelta(hours=lead)), cols].to_numpy()))] in parts
+                    for (m, T), parts in ev.items() if (m, T - pd.Timedelta(hours=lead)) in P.index]
+            rows.append({"hours before failure": lead, "H": h, "failures": len(hits), "right part %": 100 * float(np.mean(hits))})
+    out = pd.DataFrame(rows)
+    out.to_csv(RES_E1B / "e1b_right_part_by_lead.csv", index=False)
+    print(out.pivot(index="hours before failure", columns="H", values="right part %").round(1).to_string())
+
+
 if __name__ == "__main__":
-    parts = sys.argv[1:] or ["A", "B", "C"]
-    df = pd.read_pickle(FEATURES)
-    feats = pd.read_csv(RESULTS / "selected_features.csv")["feature"].tolist()
+    parts = sys.argv[1:] or ["A", "B", "C", "D", "E"]
+    needs_data = set(parts) - {"E"}
+    df = pd.read_pickle(FEATURES) if needs_data else None
+    feats = pd.read_csv(RES_E1 / "selected_features.csv")["feature"].tolist() if needs_data else None
     for p in parts:
         print(f"--- part {p}", flush=True)
-        {"A": part_a, "B": part_b, "C": part_c, "D": part_d}[p](df, feats)
+        {"A": part_a, "B": part_b, "C": part_c, "D": part_d, "E": part_e}[p](df, feats)

@@ -1,0 +1,3 @@
+# A imagem só precisa do requirements.txt; o resto é montado como volume.
+*
+!requirements.txt

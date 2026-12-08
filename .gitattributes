@@ -1,0 +1,2 @@
+# dados originais guardados byte a byte (têm fins de linha CRLF)
+dataset/raw/*.csv -text

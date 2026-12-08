@@ -1,0 +1,237 @@
+% Versão em português de Portugal de main.tex. Manter as duas sincronizadas: o conteúdo é o mesmo.
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[portuguese]{babel}
+\usepackage{icomma}   % vírgula decimal em modo matemático
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amssymb}
+\usepackage{hyperref}
+\usepackage{color}
+\renewcommand\UrlFont{\color{blue}\rmfamily}
+\renewcommand\keywordname{{\bfseries Palavras-chave}}
+\def\andname{e}\def\lastandname{\unskip\ e}
+
+\begin{document}
+
+\title{Da Previsão de Avarias ao Planeamento da Manutenção:\\Aprendizagem Automática e Otimização para Manutenção Preditiva}
+\titlerunning{Da Previsão de Avarias ao Planeamento da Manutenção}
+
+\author{Ana Peixoto \and Diogo Teixeira \and Hugo Cruz \and Joana Pinto \and Joel Carvalho \and Pedro Silva}
+\authorrunning{A. Peixoto et al.}
+\institute{Instituto Superior de Engenharia do Porto (ISEP), Polit\'ecnico do Porto, Porto, Portugal\\
+\email{\{1171196,1180893,1980186,1261957,1030799,1260444\}@isep.ipp.pt}}
+
+\maketitle
+
+\begin{abstract}
+% TODO (150--250 palavras): problema, abordagem (previsão + planeamento), dados, principais resultados.
+\keywords{Manutenção preditiva \and Previsão de avarias \and Aprendizagem automática \and Escalonamento da manutenção \and Otimização}
+\end{abstract}
+
+% Orçamento de páginas (12, com referências):
+% 1 Introdução ~1 | 2 Trabalho relacionado ~2,5 | 3 Dados e previsão ~2,5 | 4 Planeamento ~2 | 5 Resultados ~2 | 6 Conclusão ~0,5 | Ref. ~1,5
+
+\section{Introdução}
+
+As avarias inesperadas param a produção e obrigam a reparações de emergência dispendiosas. A manutenção preventiva a intervalos fixos evita muitas avarias, mas substitui componentes ainda em bom estado e não apanha os que se degradam mais depressa do que o previsto; a manutenção preditiva, pelo contrário, intervém quando os dados de monitorização indicam que uma avaria é provável~\cite{huang2024}.
+
+Antecipar a avaria é só metade do problema: uma ordenação das máquinas por risco não diz quais reparar, quando, nem por quem, quando os técnicos e o tempo são limitados. A investigação em aprendizagem automática concentra-se sobretudo na exatidão da previsão~\cite{polverino2023,wu2024} e a investigação operacional no escalonamento com modelos de avaria dados~\cite{pilar2023,einabadi2023}. Os trabalhos que juntam as duas partes baseiam-se sobretudo em estimativas da vida útil remanescente (RUL)~\cite{wei2026,danach2026,he2023}, quando muitas fábricas só registam leituras de sensores, códigos de erro, substituições e avarias, e as métricas de prognóstico raramente consideram de forma explícita as decisões que apoiam~\cite{kamariotis2024}.
+
+Este artigo junta as duas partes. No conjunto de dados Microsoft Azure Predictive Maintenance~\cite{azurepdm}, classificadores supervisionados estimam, para cada máquina e hora, a probabilidade de avaria nas próximas 24, 48 e 72~h; o planeamento decide depois que intervenções priorizar, quando as executar e que técnico faz cada uma. Os custos de manutenção, as durações das tarefas e a disponibilidade dos técnicos não constam dos dados e são definidos em cenários simulados.
+As principais contribuições são:
+\begin{itemize}
+\item um pipeline de previsão de avarias a 24, 48 e 72~h, construído a partir de registos heterogéneos, com probabilidades calibradas e validação cronológica que controla a fuga de informação dos registos de manutenção posteriores à avaria;
+\item uma abordagem de planeamento que prioriza intervenções com AHP e TOPSIS, afeta técnicos como problema de afetação e as escalona com um algoritmo genético comparado com pesquisa tabu, sem etiquetas de RUL, indicando os principais fatores de cada intervenção;
+\item uma avaliação do pipeline completo, incluindo replaneamento periódico, face às políticas de manutenção periódica e baseada no risco.
+\end{itemize}
+
+
+\section{Trabalho Relacionado}
+\label{sec:related}
+
+A gestão de prognóstico e saúde (PHM) para manutenção preditiva combina abordagens baseadas em conhecimento e em dados para avaliar a degradação e antecipar avarias~\cite{huang2024}. De acordo com o âmbito deste trabalho, revemos (i) a previsão de avarias baseada em dados, (ii) o planeamento e a otimização da manutenção e (iii) as abordagens que juntam as duas.
+
+\subsection{Previsão de Avarias Baseada em Dados}
+
+A aprendizagem automática (AA) é hoje a ferramenta dominante no diagnóstico e prognóstico industrial~\cite{polverino2023}, e arquiteturas profundas com transferência de aprendizagem e quantificação da incerteza lideram a estimação da RUL~\cite{wu2024}. A regressão da RUL e a classificação de falhas também foram aplicadas ao mesmo equipamento~\cite{li2025}. Quando as avarias são registadas como eventos e não como trajetórias até à falha, classificar uma avaria iminente é a formulação natural, e a regressão logística, a floresta aleatória e o XGBoost foram comparados com indicadores tabulares deste tipo~\cite{grzelak2026}.
+
+Há duas questões práticas recorrentes. Os erros têm custos assimétricos e as explicações têm de merecer a confiança da equipa de manutenção: num conjunto sintético, a ponderação de classes derivada dos custos não reduziu significativamente o custo total, e o SHAP e o LIME só concordaram moderadamente~\cite{obeten2026}. O rigor temporal também conta: otimizar em conjunto a janela de etiquetagem e usar validação \emph{forward chaining} melhora o F1 macro~\cite{alali2026}, enquanto as divisões aleatórias e as variáveis que deixam passar informação do futuro inflacionam os resultados.
+
+\subsection{Planeamento e Otimização da Manutenção}
+
+Os métodos exatos continuam a ser a referência no escalonamento da manutenção, por exemplo a programação linear inteira mista (PLIM) para reparações com mecânicos e recursos limitados~\cite{pilar2023}. Atribuir técnicos a intervenções é um problema de afetação, resolvido ao longo de vários turnos com restrições de competências e disponibilidade~\cite{tusar2024} ou com algoritmos genéticos combinados com regras de despacho~\cite{sukmana2026}. Em contextos dinâmicos, Einabadi et al.~\cite{einabadi2023} planeiam ações preditivas e preventivas para várias máquinas e componentes, considerando o risco de avaria, o agrupamento oportunista e a disponibilidade da equipa, e Ruiz-Rodr\'iguez et al.~\cite{ruizrodriguez2024} comparam aprendizagem por reforço (AR), uma simheurística com algoritmo genético e regras de despacho, com avarias e tempos de reparação incertos. Quando o orçamento não permite todas as intervenções, Karar et al.~\cite{karar2024} ponderam os riscos com AHP e selecionam as intervenções com um modelo da mochila, e Alves et al.~\cite{alves2024} agregam métodos multicritério (AHP, TOPSIS, VIKOR, entre outros) para ordenar planos de manutenção.
+
+
+\subsection{Integração da Previsão com o Planeamento}
+
+A Tabela~\ref{tab:integration} resume trabalhos que juntam estimativas de degradação ou de avaria a um modelo de decisão de manutenção. A maioria segue um pipeline ``prever e depois otimizar'' baseado na RUL, alimentando com estimativas de CNN-SVR~\cite{wei2026}, aprendizagem profunda~\cite{wang2025} ou um modelo determinístico de desgaste~\cite{zhang2025} modelos de escalonamento, de PLIM ou de PLIM em horizonte deslizante. O mais próximo do nosso, de Danach et al.~\cite{danach2026}, combina regressão da RUL por \emph{gradient boosting} e classificação de avaria a curto prazo com uma PLIM em que quantis da RUL, probabilidades calibradas e atribuições SHAP definem prazos e penalizações de risco. A incerteza é tratada com restrições probabilísticas sobre uma RUL estocástica~\cite{he2023}, otimização distributivamente robusta~\cite{rozas2026} ou AR profunda sobre previsões probabilísticas~\cite{zeng2026}, e Kamariotis et al.~\cite{kamariotis2024} defendem que os modelos de prognóstico devem ser avaliados pela qualidade das decisões que permitem.
+
+\begin{table}[t]
+\centering
+\caption{Trabalhos que juntam previsão de avarias e decisões de manutenção (Inc.: incerteza da previsão usada na decisão; XAI: explicabilidade).}
+\label{tab:integration}
+\scriptsize
+\begin{tabular}{@{}lllcc@{}}
+\toprule
+Ref. & Modelo de previsão & Modelo de decisão & Inc. & XAI \\
+\midrule
+\cite{wei2026}     & CNN-SVR (RUL)               & Escalonam.\ prod./manut.\ em ciclo fechado & -- & -- \\
+\cite{wang2025}    & Aprendizagem profunda (RUL) & PLIM + metaheurística híbrida              & -- & -- \\
+\cite{zhang2025}   & Desgaste determinístico (RUL) & PLIM em horizonte deslizante   & -- & -- \\
+\cite{danach2026}  & Gradient boosting (RUL, prob.\ avaria) & PLIM                        & \checkmark & \checkmark \\
+\cite{he2023}      & RUL estocástica             & PLIM c/ restrições probabilísticas        & \checkmark & -- \\
+\cite{rozas2026}   & Prognóstico com sensores    & PLIM distributivamente robusta             & \checkmark & -- \\
+\cite{zeng2026}    & Transformer probabilístico  & AR profunda (PPO), manutenção em grupo     & \checkmark & -- \\
+% TODO: acrescentar a linha "Este trabalho" quando o planeamento estiver fechado
+\bottomrule
+\end{tabular}
+\end{table}
+
+Destacam-se três lacunas. (i) As abordagens integradas dependem da RUL: só~\cite{danach2026} usa também um classificador de janela de avaria, e mesmo assim define os prazos a partir da RUL, pelo que planear apenas com probabilidades de avaria numa janela, em fábricas que só registam telemetria, erros, substituições e avarias, está pouco explorado. (ii) A explicabilidade raramente chega ao plano, embora quem planeia precise de saber porque é que uma máquina foi priorizada. (iii) As métricas de prognóstico raramente consideram de forma explícita as decisões que apoiam~\cite{kamariotis2024}. Respondemos a estas lacunas transformando probabilidades calibradas de avaria num plano baseado em custos, sem etiquetas de RUL, indicando em cada intervenção os fatores SHAP por trás do risco previsto (comportamento do modelo, não relações causais), e avaliando o pipeline com métricas de previsão e de planeamento.
+
+\section{Dados e Previsão de Avarias}
+\label{sec:prediction}
+\subsection{Dados e Tarefa de Previsão}
+
+O conjunto de dados~\cite{azurepdm} cobre 100 máquinas em 2015 (Fig.~\ref{fig:dataset}): 876\,100 registos horários de telemetria de tensão, rotação, pressão e vibração, 3\,919 erros de cinco tipos, 3\,286 substituições de componentes (desde junho de 2014), 761 avarias de quatro tipos de componente, e o modelo e a idade (0--20 anos) de cada máquina. Os ficheiros são juntos por máquina e instante e, em cada instante de decisão~$t$, só se usam observações até~$t$. A etiqueta para o horizonte $H\in\{24,48,72\}$~h é $y_H(t)=1$ se a máquina avariar em $(t,t+H]$ (1,93\%, 3,85\% e 5,77\% de positivos) e fica indefinida nas últimas $H$ horas da série. Como 42 avarias partilham máquina e hora com outra, as etiquetas por componente são multi-etiqueta. É preciso evitar fugas de informação: 743 das 761 avarias têm uma substituição do mesmo componente na mesma hora (a reparação corretiva), pelo que as variáveis de substituição só usam registos até~$t$ e as substituições preventivas são as que não coincidem com uma avaria (2\,543).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/dataset.pdf}
+\caption{Máquina 99 em março--abril de 2015: telemetria horária (um dos quatro sensores) e a sua média de 24~h, erros, substituições preventivas e avarias por componente (linhas a tracejado), e as etiquetas resultantes. Cada avaria é precedida por um erro do tipo correspondente 24~h antes (Secção~\ref{sec:results}).}
+\label{fig:dataset}
+\end{figure}
+
+
+\subsection{Pré-processamento}
+
+A Tabela~\ref{tab:prep} resume os cinco passos de pré-processamento; aqui só se discutem as escolhas que ela não justifica. A limpeza e a imputação são mínimas porque os dados não têm valores em falta, duplicados nem horas em falta, e os valores extremos dos sensores são mantidos porque são o sinal que antecede as avarias.
+
+Como recomendado por especialistas de manutenção, as variáveis descrevem a evolução de cada sinal. Para cada sensor e para as últimas $x=8$~h e $3x=24$~h: média, mínimo, máximo, desvio-padrão, amplitude e declive por mínimos quadrados, a variação da média entre as duas janelas e do mínimo e do máximo face à janela anterior, e a média e o desvio-padrão das estatísticas de 8~h. As variáveis de eventos cobrem os erros (contagens em 8 e 24~h, no total e por tipo), as horas desde o último erro, a última avaria e a última ultrapassagem de limiar (percentis 95/5 do período de treino), as avarias acumuladas por componente, as horas desde a última substituição de cada componente e as substituições preventivas em 30 dias, num total de 100 variáveis. As médias de 24~h dos sensores separam as classes 2,3 a 3,3 vezes melhor do que as leituras brutas (diferença padronizada de médias de $-1,61$ contra $-0,55$ na rotação), enquanto os desvios-padrão quase não diferem: antes de uma avaria o sinal muda de nível, não passa a oscilar mais. O SMOTE~\cite{chawla2002smote} reamostra a classe minoritária até 25\% da maioritária, dentro de cada pipeline e só nos dados de treino.
+
+A PCA é rejeitada porque baixa a PR-AUC e torna as explicações ilegíveis para os técnicos. Não se usa uma divisão aleatória estratificada porque horas consecutivas partilham janelas sobrepostas, o que poria linhas quase idênticas no treino e no teste; os blocos cronológicos (treino de janeiro a agosto, validação em setembro e outubro, teste em novembro e dezembro) têm taxas de positivos semelhantes (1,8--2,0\% para $H=24$) e são separados por intervalos de $H$ horas, para que nenhuma janela de etiqueta atravesse uma fronteira. Os modelos de árvores são invariantes a transformações monótonas de escala, pelo que só a RL é escalonada.
+
+\begin{table}[t]
+\centering
+\caption{Passos de pré-processamento e PR-AUC na validação das alternativas testadas ($H=24$~h).}
+\label{tab:prep}
+\scriptsize
+\begin{tabular}{@{}lp{5.2cm}p{4.2cm}@{}}
+\toprule
+Passo & Aplicado & Alternativas (PR-AUC val.) \\
+\midrule
+Preparação  & sem imputação; primeiras 30~h descartadas; \emph{one-hot} do modelo; contagens de eventos & -- \\
+Aumento     & 100 variáveis de janela e de eventos; SMOTE nos dados de treino & RL: SMOTE 0,881 vs.\ pesos de classe 0,862; LightGBM: 0,9992 vs.\ 0,9983 \\
+Redução     & filtro de correlação ($|r|>0,95$): 100 $\rightarrow$ 96 variáveis & RL + PCA (59 comp.): 0,846 \\
+Divisão     & treino/val./teste cronológicos com intervalos de $H$~h; VC \emph{forward chaining} (3 blocos temporais) & divisão aleatória estratificada rejeitada (janelas sobrepostas) \\
+Escala      & padronização (só RL) & min--max: 0,862 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Modelos e Avaliação}
+
+Seguindo o plano de complexidade crescente, comparamos a regressão logística (RL) como referência interpretável, a floresta aleatória (RF; 200 árvores, folha mínima de 20) e o LightGBM (400 árvores, 63 folhas, taxa de aprendizagem 0,05). Para cada horizonte, fica o modelo com a melhor PR-AUC em validação cruzada \emph{forward chaining} no bloco de treino (três blocos temporais consecutivos, cada um precedido por um intervalo de $H$ horas), e o limiar de alerta é fixado no bloco de validação para maximizar o F1. O planeamento usa $p\cdot C^{f}$ como custo esperado da avaria, por isso os valores têm de ser probabilidades calibradas: ajusta-se na validação o \emph{Platt scaling}~\cite{platt1999} ou a regressão isotónica~\cite{zadrozny2002}, escolhendo o método com menor Brier quando ajustado num mês de validação e avaliado no outro. Como avariar em 24~h implica avariar em 48 e 72~h, impõe-se depois $p_{24}\le p_{48}\le p_{72}$ por máximo acumulado. O planeamento precisa também de saber que peça substituir, por isso o mesmo pipeline, com o modelo escolhido para cada horizonte, é ajustado por componente (4 componentes $\times$ 3 horizontes, multi-etiqueta, porque as avarias podem coincidir). Uma regra sem aprendizagem serve de referência (R1: número de erros nas últimas 24~h, limiar fixado na validação). Como os positivos são raros, os modelos são comparados pela área sob a curva precisão--sensibilidade (PR-AUC), precisão, sensibilidade, F1 e, para a calibração, o Brier. Acrescentam-se duas medidas por evento: a percentagem de avarias do teste com pelo menos um alerta nas $H$ horas anteriores e a antecedência mediana do primeiro alerta. As explicações globais e locais são obtidas com SHAP (TreeExplainer) numa amostra equilibrada de 1\,000 horas do teste.
+
+\section{Modelo de Planeamento da Manutenção}
+\label{sec:planning}
+% TODO (PLNTDIA), só com métodos dos slides:
+% 4.1 Cenário: custos simulados, durações, técnicos, disponibilidade, criticidade (documentados).
+% 4.2 Priorização: pesos AHP (escala de Saaty, razão de consistência) + ordenação TOPSIS das
+%     intervenções candidatas (risco previsto, criticidade, custo de não intervir, duração, custo);
+%     evitar contar o risco duas vezes quando o custo esperado já inclui a probabilidade.
+% 4.3 Afetação de técnicos: modelo binário de afetação, restrições de disponibilidade e elegibilidade.
+% 4.4 Escalonamento: algoritmo genético (codificação, aptidão, seleção, cruzamento, mutação, elitismo,
+%     reparação); pesquisa tabu como comparação; simulated annealing opcional.
+% 4.5 Integração: usar a probabilidade do horizonte de cada intervenção; replaneamento periódico.
+
+\section{Resultados e Discussão}
+\label{sec:results}
+\subsection{Previsão de Avarias}
+
+A Tabela~\ref{tab:e1} apresenta os resultados no teste. Os modelos de árvores superam claramente a referência linear, e a diferença cresce com o horizonte: a RL cai de 0,856 de PR-AUC a 24~h para 0,428 a 72~h, enquanto a RF e o LightGBM se mantêm em 0,78--0,82. Todos os modelos dão pelo menos um alerta antes de quase todas as avarias do teste. O \emph{Platt scaling} ganha nos três modelos escolhidos: ao contrário da regressão isotónica, que punha $p=0$ em 64--96\% das horas do teste e deixava máquinas empatadas, mantém um valor distinto para cada máquina. Impor a coerência entre horizontes altera 30\% das linhas, quase todas com risco desprezável (mediana $5\cdot10^{-5}$), e sobe a PR-AUC a 72~h para 0,826.
+
+\begin{table}[t]
+\centering
+\caption{Resultados no teste (novembro--dezembro), probabilidades calibradas. $\star$: modelo escolhido por validação cruzada. Antec.: horas medianas entre o primeiro alerta e a avaria.}
+\label{tab:e1}
+\scriptsize
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+$H$ & Modelo & PR-AUC & Precisão & Sensib. & F1 & Brier & Antec. (h) \\
+\midrule
+24 h & RL         & 0,856 & 0,77 & 0,95 & 0,85 & 0,004 & 24 \\
+     & RF$\star$  & 0,999 & 0,98 & 1,00 & 0,99 & 0,000 & 24 \\
+     & LightGBM   & 1,000 & 0,97 & 1,00 & 0,99 & 0,000 & 24 \\
+     & R1 (erros) & 0,463 & 0,74 & 0,46 & 0,56 & -- & 24 \\
+\midrule
+48 h & RL         & 0,586 & 0,55 & 0,59 & 0,57 & 0,022 & 33 \\
+     & RF         & 0,933 & 0,87 & 0,88 & 0,87 & 0,007 & 44 \\
+     & LightGBM$\star$ & 0,958 & 0,88 & 0,90 & 0,89 & 0,006 & 46 \\
+     & R1 (erros) & 0,264 & 0,74 & 0,24 & 0,36 & -- & 24 \\
+\midrule
+72 h & RL         & 0,428 & 0,45 & 0,43 & 0,44 & 0,039 & 33 \\
+     & RF$\star$  & 0,818 & 0,78 & 0,66 & 0,72 & 0,021 & 45 \\
+     & LightGBM   & 0,777 & 0,65 & 0,74 & 0,69 & 0,023 & 58 \\
+     & R1 (erros) & 0,207 & 0,23 & 0,38 & 0,29 & -- & 24 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Os resultados quase perfeitos a 24~h exigem cautela. Neste conjunto sintético, 743 das 761 avarias são precedidas por um erro exatamente 24~h antes, e o tipo de erro corresponde ao componente que avaria (error1 com comp1, error2 e error3 com comp2, error4 com comp3, error5 com comp4). Ainda assim, a regra R1 sozinha só chega a 0,46 de PR-AUC, pelo que os modelos acrescentam muito mais do que o artefacto.
+
+A Tabela~\ref{tab:ablation} compara cenários de variáveis de entrada (LightGBM, o mesmo pipeline). A 24~h dominam os erros: só com os erros chega-se a 0,80 e só com os sensores a 0,27. Retirar as avarias passadas e as substituições deixa as 24~h inalteradas, o que também afasta fugas de informação dos registos de manutenção corretiva. A 48 e 72~h, a previsão assenta nas janelas dos sensores ($-0,06$/$-0,11$) e no tempo desde a substituição ($-0,04$/$-0,05$), enquanto os extremos dos sensores, as avarias passadas e os dados da máquina são redundantes. Variável a variável, a importância por permutação na validação identifica 7 variáveis que nunca ajudam (p.\,ex.\ \texttt{failure\_8h}, \texttt{*\_range\_8h}); sem elas, ou só com as 20 mais importantes, o resultado é o mesmo.
+
+\begin{table}[t]
+\centering
+\caption{Cenários de entrada: PR-AUC no teste do LightGBM (seleção na validação).}
+\label{tab:ablation}
+\scriptsize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Cenário & 24 h & 48 h & 72 h \\
+\midrule
+Todas as 96 variáveis               & 1,000 & 0,958 & 0,795 \\
+Sem janelas dos sensores            & 0,992 & 0,894 & 0,683 \\
+Sem erros                           & 0,916 & 0,887 & 0,707 \\
+Sem tempo desde a substituição      & 0,998 & 0,921 & 0,742 \\
+Sem extremos, avarias passadas ou máquina$^a$ & $\ge$0,999 & 0,956--0,961 & 0,790--0,794 \\
+Só sensores                         & 0,272 & 0,345 & 0,266 \\
+Só erros                            & 0,803 & 0,448 & 0,357 \\
+\midrule
+20 melhores variáveis (permutação)  & 0,999 & 0,947 & 0,784 \\
+Sem as 7 que nunca ajudam           & 1,000 & 0,957 & 0,793 \\
+\bottomrule
+\multicolumn{4}{@{}l}{\tiny $^a$ cada família retirada isoladamente; intervalo das três execuções.}
+\end{tabular}
+\end{table}
+
+Para lá das 48~h, a previsão deixa de refletir o estado da máquina. As médias de 24~h dos sensores afastam-se 1,3--1,7 desvios-padrão nas últimas 36~h antes de uma avaria e 0,48 entre as 36 e as 48~h, mas menos de 0,09 antes disso. Um modelo de 72~h só com sensores dá alertas em 92\% das horas das últimas 36~h, 63\% entre as 36 e as 48~h e 7--9\% entre as 48 e as 72~h, a mesma taxa que longe de qualquer avaria (9\%). Alargar o horizonte baixa a PR-AUC de 0,96 (48~h) para 0,80, 0,69 e 0,54 (72, 96 e 168~h), e o que resta para lá das 48~h vem do tempo desde a substituição, isto é, da idade do componente, que uma política periódica já usa. Assim, 48~h é o horizonte útil para decisões baseadas na condição, com uma antecedência mediana de 44--46~h; os resultados a 72~h são apresentados por completude.
+
+Por componente, a PR-AUC no teste é de 0,97--1,00, 0,91--0,97 e 0,68--0,82 a 24, 48 e 72~h. Entre 30 e 42~h antes de cada uma das 108--111 avarias do teste, antes de o erro correspondente ser registado, o componente mais provável é o que avaria em 97--99\% dos casos (89--91\% às 47~h), pelo que o plano pode indicar a peça a substituir.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.55\textwidth]{figures/shap_72h.pdf}
+\caption{Valores SHAP do modelo escolhido para $H=72$~h (RF) em 1\,000 horas do teste; a cor é o valor da variável.}
+\label{fig:shap}
+\end{figure}
+
+A Figura~\ref{fig:shap} mostra a explicação SHAP a 72~h. Domina o tempo desde a última substituição de cada componente, seguido da rotação média baixa, dos erros recentes e da tensão e vibração médias altas; as máquinas mais velhas também têm mais risco. Localmente, a máquina de maior risco a 1 de dezembro (máquina 55, risco calibrado de 0,99 a 24~h, com o comp1 como peça provável; o comp1 avariou no dia seguinte) é explicada por dois erros nas últimas 24~h, uma tensão média de 194~V (normalmente 171~V) e um erro na hora atual; estes fatores acompanham cada intervenção planeada. Alguns efeitos do tempo desde a substituição não são monótonos, possivelmente um artefacto do gerador (86\% dos intervalos entre substituições são múltiplos de 15 dias).
+
+% E2 prioridades: ordenação por risco vs TOPSIS.
+% E3 otimização: AG vs pesquisa tabu (custo, viabilidade, atrasos, tempo, várias sementes).
+% E4 dinâmica: plano estático vs replaneamento periódico.
+% E5 sistema completo: periódica vs risco vs risco+otimização vs integrado.
+% Limitações: dados sintéticos; custos simulados; avaliação histórica não é validação contrafactual.
+
+\section{Conclusão}
+\label{sec:conclusion}
+% TODO: síntese, contribuições, trabalho futuro.
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+
+\end{document}

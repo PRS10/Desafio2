@@ -1,0 +1,3 @@
+# Ficheiros auxiliares (aux, log, bbl...) em paper/build/; o PDF fica em paper/.
+$pdf_mode = 1;
+$aux_dir = 'build';

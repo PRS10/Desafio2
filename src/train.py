@@ -30,7 +30,7 @@ from sklearn.metrics import (average_precision_score, brier_score_loss, f1_score
                              precision_score, recall_score, roc_auc_score)
 from sklearn.preprocessing import MinMaxScaler, StandardScaler
 
-from config import COMPS, DATA, FEATURES, HORIZONS, PREDICTIONS, RESULTS, SEED, TRAIN_END, VAL_END
+from config import COMPS, DATA, FEATURES, HORIZONS, PREDICTIONS, RES_E1, SEED, TRAIN_END, VAL_END
 
 SMOTE_RATIO = 0.25          # minority resampled to 25% of the majority (1:1 would add ~0.5M synthetic rows)
 CORR_MAX = 0.95
@@ -180,7 +180,6 @@ def best_threshold(y, p):
 
 
 def main():
-    RESULTS.mkdir(exist_ok=True)
     df = pd.read_pickle(FEATURES)
     all_feats = [c for c in df if not c.startswith("y_") and c not in ("machineID", "datetime")]
 
@@ -204,7 +203,7 @@ def main():
                      "fit s": round(time.time() - t0)})
         print("  A", rows[-1])
     a = pd.DataFrame(rows)
-    a.to_csv(RESULTS / "e1_stageA_preprocessing.csv", index=False)
+    a.to_csv(RES_E1 / "e1_stageA_preprocessing.csv", index=False)
     best = a.sort_values("val PR-AUC").groupby("model").tail(1).set_index("model")
     print(a.round(4).to_string(index=False))
 
@@ -240,7 +239,7 @@ def main():
         chosen[h] = b.loc[b[b.H == h]["CV PR-AUC"].idxmax(), "model"]   # chosen on train CV, never on test
         preds[f"p_{h}"] = preds_h[chosen[h]]
     b = pd.DataFrame(out)
-    b.to_csv(RESULTS / "e1_stageB_models.csv", index=False)
+    b.to_csv(RES_E1 / "e1_stageB_models.csv", index=False)
     print(b.round(4).to_string(index=False))
 
     # ---------- Stage C: per-component probabilities with the model chosen for each horizon
@@ -272,7 +271,7 @@ def main():
         after.append({"H": h, "model": chosen[h], "violations before %": 100 * viol["any component"],
                       "PR-AUC": average_precision_score(te[f"y_{h}"], p), "Brier": brier_score_loss(te[f"y_{h}"], p),
                       "ECE": ece(te[f"y_{h}"].values, p)})
-    pd.DataFrame(after).to_csv(RESULTS / "e1_coherent.csv", index=False)
+    pd.DataFrame(after).to_csv(RES_E1 / "e1_coherent.csv", index=False)
     print(pd.DataFrame(after).round(4).to_string(index=False))
 
     # does the most likely component point to the part that actually failed? (24 h before each test failure)
@@ -290,10 +289,10 @@ def main():
                 r["right part 24 h before %"] = 100 * float(np.mean(hits))
         print(f"  H={h}: most likely component = failed component in {np.mean(hits):.1%} of {len(hits)} test failures")
     cdf = pd.DataFrame(comp_rows)
-    cdf.to_csv(RESULTS / "e1_components.csv", index=False)
+    cdf.to_csv(RES_E1 / "e1_components.csv", index=False)
     print(cdf.round(4).to_string(index=False))
     P.to_pickle(PREDICTIONS)
-    pd.Series(feats).to_csv(RESULTS / "selected_features.csv", index=False, header=["feature"])
+    pd.Series(feats).to_csv(RES_E1 / "selected_features.csv", index=False, header=["feature"])
 
 
 if __name__ == "__main__":

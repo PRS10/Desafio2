@@ -1,0 +1,10 @@
+# docker compose build                    # uma vez
+# docker compose run --rm modelo          # pipeline completo (= ./run_all.sh)
+# docker compose run --rm modelo rapido   # só features + E1
+# docker compose run --rm --entrypoint python modelo src/ablation.py D   # um script à escolha
+services:
+  modelo:
+    build: .
+    image: plntdia-aautia:latest
+    volumes:
+      - .:/projeto          # código, dados e resultados ficam na pasta do projeto

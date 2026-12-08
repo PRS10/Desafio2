@@ -7,7 +7,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from config import COMPS, DATA as D, FIGURES, RESULTS  # noqa: E402
+from config import COMPS, DATA as D, FIGURES, RES_DATA, USE_TEX  # noqa: E402
 
 MID, T0, T1 = 99, pd.Timestamp("2015-03-01"), pd.Timestamp("2015-04-30")
 COLOR = dict(zip(COMPS, ["#257de0", "#f47230", "#00b894", "#f2a600"]))   # fixed categorical order
@@ -17,7 +17,13 @@ plt.rcParams.update({"font.size": 7, "axes.spines.top": False, "axes.spines.righ
                      "axes.edgecolor": "#999999", "axes.labelcolor": MUTED, "xtick.color": MUTED,
                      "ytick.color": MUTED, "axes.titlesize": 7, 
                      "axes.titlelocation": "left", "axes.titlecolor": INK, "pdf.fonttype": 42,
-                     "text.usetex": True, "font.family": "serif", "font.serif": ["Computer Modern Roman"]})   # same font as the LNCS paper
+                     "axes.titleweight": "bold"})
+if USE_TEX:   # same font as the LNCS paper
+    plt.rcParams.update({"text.usetex": True, "font.family": "serif", "font.serif": ["Computer Modern Roman"]})
+
+
+def bold(s):
+    return rf"\textbf{{{s}}}" if USE_TEX else s
 
 
 def window(df):
@@ -38,7 +44,7 @@ fig, ax = plt.subplots(4, 1, figsize=(4.8, 3.6), sharex=True, gridspec_kw={"heig
 a = ax[0]
 a.plot(tel.datetime, tel.rotate, color="#c8c8c8", linewidth=0.4)
 a.plot(tel.datetime, tel.rotate.rolling(24).mean(), color=COLOR["comp1"], linewidth=1.2)
-a.set_title(r"\textbf{Telemetry, hourly (rotation shown; also voltage, pressure, vibration)}")
+a.set_title(bold("Telemetry, hourly (rotation shown; also voltage, pressure, vibration)"))
 a.annotate("24 h mean", (T1, tel.rotate.rolling(24).mean().iloc[-1]), xytext=(4, 0), textcoords="offset points", color=INK, va="center", fontsize=6)
 a.set_ylabel("rpm")
 
@@ -47,7 +53,7 @@ a = ax[1]
 types = [f"error{k}" for k in range(1, 6)]
 a.scatter(err.datetime, err.errorID.map({t: i for i, t in enumerate(types)}), marker="|", s=40, color=INK, linewidth=1)
 a.set_yticks(range(5), types); a.set_ylim(-0.7, 4.7); a.invert_yaxis()
-a.set_title(r"\textbf{Error events (non-breaking alarms)}")
+a.set_title(bold("Error events (non-breaking alarms)"))
 
 # 3. components: preventive replacements, failures (with corrective replacement)
 a = ax[2]
@@ -56,7 +62,7 @@ prev = mnt[~corrective]
 a.scatter(prev.datetime, prev.comp.map(y), marker="o", s=14, facecolor="white", edgecolor=[COLOR[c] for c in prev.comp], linewidth=1, label="preventive replacement")
 a.scatter(fail.datetime, fail.failure.map(y), marker="X", s=30, color=[COLOR[c] for c in fail.failure], edgecolor="white", linewidth=0.5, label="failure + corrective replacement")
 a.set_yticks(range(4), COMPS); a.set_ylim(-0.7, 3.7); a.invert_yaxis()
-a.set_title(r"\textbf{Maintenance and failures by component}")
+a.set_title(bold("Maintenance and failures by component"))
 from matplotlib.lines import Line2D
 a.legend(handles=[Line2D([], [], marker="o", ls="", mfc="white", mec=MUTED, label="preventive\nreplacement"),
                   Line2D([], [], marker="X", ls="", color=MUTED, label="failure +\ncorrective\nreplacement")],
@@ -70,7 +76,7 @@ a = ax[3]
 a.fill_between(lab.datetime, 0, lab.y_72, step="post", color="#9dc8f7", linewidth=0, label=r"$y_{72}$")
 a.fill_between(lab.datetime, 0, lab.y_24, step="post", color=COLOR["comp1"], linewidth=0, label=r"$y_{24}$")
 a.set_yticks([]); a.set_ylim(0, 1.05)
-a.set_title(r"\textbf{Labels: failure within $(t, t+H]$}")
+a.set_title(bold(r"Labels: failure within $(t, t+H]$"))
 a.legend(loc="center left", bbox_to_anchor=(1.0, 0.5), frameon=False, fontsize=6, handlelength=1)
 
 for a in ax:
@@ -78,4 +84,4 @@ for a in ax:
     a.spines["left"].set_visible(a is not ax[3])
 ax[3].xaxis.set_major_formatter(matplotlib.dates.DateFormatter("%d %b"))
 fig.savefig(FIGURES / "dataset.pdf", bbox_inches="tight")
-fig.savefig(RESULTS / "dataset_preview.png", dpi=180, bbox_inches="tight")
+fig.savefig(RES_DATA / "dataset_preview.png", dpi=180, bbox_inches="tight")
