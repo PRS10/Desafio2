@@ -20,6 +20,7 @@ src/
   ablation.py                 E1b: cenários de features, relevância, horizonte, peça certa (~20 min)
   explain.py                  SHAP global e local (~1 min)
   plot_dataset.py             figura do dataset para o artigo
+  plot_appendix.py            figuras do anexo do artigo (horizonte de 48 h, SHAP a 48 h)
   export_features_excel.py    catálogo das features em Excel
 notebooks/eda_antes_depois.ipynb   EDA antes e depois do feature engineering
 
@@ -47,6 +48,7 @@ python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt   # Python
 .venv/bin/python src/ablation.py         # 2.º-b (usa selected_features.csv do train.py)
 .venv/bin/python src/explain.py          # 3.º
 .venv/bin/python src/plot_dataset.py
+.venv/bin/python src/plot_appendix.py
 cd paper && latexmk -pdf main.tex
 ```
 

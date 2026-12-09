@@ -2,6 +2,7 @@
 \usepackage[T1]{fontenc}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{float}       % [H]: appendix floats stay under their subsection
 \usepackage{amssymb}
 \usepackage{hyperref}
 \usepackage{color}
@@ -104,11 +105,11 @@ The dataset~\cite{azurepdm} covers 100 machines in 2015 (Fig.~\ref{fig:dataset})
 
 \subsection{Preprocessing}
 
-The five steps of the course guide are applied, comparing alternatives by validation PR-AUC at 24~h. \emph{Preparation}: there are no missing values, duplicates or gaps, so nothing is imputed; extreme sensor values are kept because they precede failures; the first 30~h of each machine (incomplete windows) are dropped and the machine model is one-hot encoded. \emph{Augmentation}: as suggested by maintenance experts, each sensor is summarised over the last $x=8$~h and $3x=24$~h (mean, minimum, maximum, standard deviation, range, least-squares slope and their changes), and event features count errors and failures and give the hours since the last error, failure, threshold exceedance (95th/5th percentiles of the training period) and replacement of each component, plus preventive replacements in 30 days: 100 features. The 24~h sensor means separate the classes about three times better than raw readings (standardised difference $-1.61$ vs $-0.55$ for rotation), while standard deviations hardly differ: failures follow a shift in level, not more oscillation. SMOTE~\cite{chawla2002smote} resamples the minority class to 25\% of the majority inside each pipeline (LR: 0.881 vs 0.862 with class weights). \emph{Reduction}: a correlation filter ($|r|>0.95$, fitted on training data) keeps 96 features; PCA (59 components) lowers PR-AUC to 0.846 and hides the features from the explanations, so it is not used. \emph{Splitting}: consecutive hours share overlapping windows, so a random stratified split would put near-identical rows in training and test; training (January--August), validation (September--October) and test (November--December) blocks are separated by $H$-hour gaps so that no label window crosses a boundary, and have similar positive rates (1.8--2.0\% at 24~h). \emph{Scaling}: standardisation for LR only (min--max: 0.862); trees are scale-invariant.
+The five steps of the course guide are applied, comparing alternatives by validation PR-AUC at 24~h (Appendix~\ref{app:prep}). \emph{Preparation}: there are no missing values, duplicates or gaps, so nothing is imputed; extreme sensor values are kept because they precede failures; the first 30~h of each machine (incomplete windows) are dropped and the machine model is one-hot encoded. \emph{Augmentation}: as suggested by maintenance experts, each sensor is summarised over the last $x=8$~h and $3x=24$~h (mean, minimum, maximum, standard deviation, range, least-squares slope and their changes), and event features count errors and failures and give the hours since the last error, failure, threshold exceedance (95th/5th percentiles of the training period) and replacement of each component, plus preventive replacements in 30 days: 100 features (Appendix~\ref{app:feat}). The 24~h sensor means separate the classes about three times better than raw readings (standardised difference $-1.61$ vs $-0.55$ for rotation), while standard deviations hardly differ: failures follow a shift in level, not more oscillation. SMOTE~\cite{chawla2002smote} resamples the minority class to 25\% of the majority inside each pipeline; it beats class weights for all three models. \emph{Reduction}: a correlation filter ($|r|>0.95$, fitted on training data) keeps 96 features; PCA lowers PR-AUC and hides the features from the explanations, so it is not used. \emph{Splitting}: consecutive hours share overlapping windows, so a random stratified split would put near-identical rows in training and test; training (January--August), validation (September--October) and test (November--December) blocks are separated by $H$-hour gaps so that no label window crosses a boundary, and have similar positive rates (1.8--2.0\% at 24~h). \emph{Scaling}: standardisation for LR only (better than min--max); trees are scale-invariant.
 
 \subsection{Models and Evaluation}
 
-Logistic regression (LR) is the interpretable baseline, and random forest (RF, bagging) and LightGBM (boosting) the two ensemble families. Hyperparameters are chosen from a small grid (LR: $C$; RF: minimum leaf size; LightGBM: leaves $\times$ learning rate) by PR-AUC in forward-chaining cross-validation on the training block (three consecutive time folds, each preceded by an $H$-hour gap), which also selects the model for each horizon. The ranking score is the log-odds; for LightGBM it is the raw margin, because its probabilities saturate in double precision (below $10^{-6}$ for 98\% of hours) and would tie most machines. Planning uses $p\cdot C^{f}$ as expected failure cost, so scores are calibrated on validation with Platt scaling~\cite{platt1999}. Isotonic regression~\cite{zadrozny2002} is at most 0.0003 better in Brier score (cross-fit on the two validation months), but as a step function it set $p=0$ for up to 98\% of test hours, leaving machines tied in the plan; Platt keeps the model's ranking and, with two parameters, overfits less when positives are few~\cite{niculescu2005}. $p_{24}\le p_{48}\le p_{72}$ is then enforced by a cumulative maximum. To name the part to replace, the chosen model is also fitted per component with its own grid search (4 components $\times$ 3 horizons, multi-label since failures can coincide). The reference is a rule without learning (R1: errors in the last 24~h, threshold set on validation). Metrics are PR-AUC (positives are rare), precision, recall and F1 at the F1-optimal validation threshold, and Brier score; per failure event, the share detected and the median lead of the first alert. SHAP (TreeExplainer) explains the chosen models on 1\,000 balanced test hours.
+Logistic regression (LR) is the interpretable baseline, and random forest (RF, bagging) and LightGBM (boosting) the two ensemble families. Hyperparameters are chosen from a small grid (LR: $C$; RF: minimum leaf size; LightGBM: leaves $\times$ learning rate; Appendix~\ref{app:hyper}) by PR-AUC in forward-chaining cross-validation on the training block (three consecutive time folds, each preceded by an $H$-hour gap), which also selects the model for each horizon. The ranking score is the log-odds; for LightGBM it is the raw margin, because its probabilities saturate in double precision (below $10^{-6}$ for 98\% of hours) and would tie most machines. Planning uses $p\cdot C^{f}$ as expected failure cost, so scores are calibrated on validation with Platt scaling~\cite{platt1999}. Isotonic regression~\cite{zadrozny2002} is at most 0.0003 better in Brier score (cross-fit on the two validation months; Appendix~\ref{app:calib}), but as a step function it set $p=0$ for up to 98\% of test hours, leaving machines tied in the plan; Platt keeps the model's ranking and, with two parameters, overfits less when positives are few~\cite{niculescu2005}. $p_{24}\le p_{48}\le p_{72}$ is then enforced by a cumulative maximum. To name the part to replace, the chosen model is also fitted per component with its own grid search (4 components $\times$ 3 horizons, multi-label since failures can coincide). The reference is a rule without learning (R1: errors in the last 24~h, threshold set on validation). Metrics are PR-AUC (positives are rare), precision, recall and F1 at the F1-optimal validation threshold, and Brier score; per failure event, the share detected and the median lead of the first alert. SHAP (TreeExplainer) explains the chosen models on 1\,000 balanced test hours.
 
 \section{Maintenance Planning Model}
 \label{sec:planning}
@@ -133,7 +134,7 @@ Table~\ref{tab:e1} reports test results. The tree ensembles clearly outperform t
 
 \begin{table}[t]
 \centering
-\caption{Test results (November--December), calibrated probabilities. $\star$: model selected by cross-validation (LightGBM 15 leaves, rate 0.1 at 24~h; 63 leaves, rate 0.1 at 48~h; RF minimum leaf 20 at 72~h). Lead: median hours between the first alert and the failure.}
+\caption{Test results (November--December), calibrated probabilities. $\star$: model selected by cross-validation (hyperparameters in Appendix~\ref{app:hyper}). Lead: median hours between the first alert and the failure.}
 \label{tab:e1}
 \scriptsize
 \begin{tabular}{@{}llcccccc@{}}
@@ -160,7 +161,7 @@ $H$ & Model & PR-AUC & Precision & Recall & F1 & Brier & Lead (h) \\
 
 The near-perfect results at 24~h deserve caution. In this synthetic dataset, 743 of the 761 failures are preceded by an error exactly 24~h earlier, and the error type matches the failing component (error1 with comp1, error2 and error3 with comp2, error4 with comp3, error5 with comp4). Yet the error rule R1 alone reaches only 0.46 PR-AUC, so the models add much more than the artefact.
 
-Table~\ref{tab:ablation} compares input scenarios (LightGBM, same pipeline). At 24~h errors dominate: error features alone reach 0.80 and sensors alone 0.27. Removing past failures and replacements leaves 24~h unchanged, which also rules out leakage from corrective maintenance records. At 48 and 72~h the sensor windows ($-0.06$/$-0.11$) and the time since replacement ($-0.04$/$-0.05$) carry the prediction, while sensor extremes, past failures and machine data are redundant. Feature by feature, permutation importance on validation finds 7 features that never help (e.g.\ \texttt{failure\_8h}, \texttt{*\_range\_8h}); without them, or with only the 20 most important, the result is the same.
+Table~\ref{tab:ablation} compares input scenarios (LightGBM, same pipeline). At 24~h errors dominate: error features alone reach 0.80 and sensors alone 0.27. Removing past failures and replacements leaves 24~h unchanged, which also rules out leakage from corrective maintenance records. At 48 and 72~h the sensor windows ($-0.06$/$-0.11$) and the time since replacement ($-0.04$/$-0.05$) carry the prediction, while sensor extremes, past failures and machine data are redundant. Feature by feature, permutation importance on validation finds 7 features that never help (e.g.\ \texttt{failure\_8h}, \texttt{*\_range\_8h}; all listed in Appendix~\ref{app:feat}); without them, or with only the 20 most important, the result is the same.
 
 \begin{table}[t]
 \centering
@@ -186,11 +187,11 @@ Without the 7 never-useful      & 1.000 & 0.957 & 0.793 \\
 \end{tabular}
 \end{table}
 
-Beyond 48~h the prediction no longer reflects the machine's condition. The 24~h sensor means shift by 1.3--1.7 standard deviations in the last 36~h before a failure and by 0.48 at 36--48~h, but by less than 0.09 earlier. A sensors-only 72~h model raises alerts at 92\% of the hours in the last 36~h, 63\% at 36--48~h and 7--9\% at 48--72~h, the same rate as far from any failure (9\%). Extending the horizon lowers PR-AUC from 0.96 (48~h) to 0.80, 0.69 and 0.54 (72, 96 and 168~h), and what remains beyond 48~h comes from the time since replacement, i.e.\ component age, which a periodic policy already uses. Hence 48~h is the useful horizon for condition-based decisions, with a median lead of 45~h; 72~h results are reported for completeness.
+Beyond 48~h the prediction no longer reflects the machine's condition. The 24~h sensor means shift by 1.3--1.7 standard deviations in the last 36~h before a failure and by 0.48 at 36--48~h, but by less than 0.09 earlier. A sensors-only 72~h model raises alerts at 92\% of the hours in the last 36~h, 63\% at 36--48~h and 7--9\% at 48--72~h, the same rate as far from any failure (9\%; Fig.~\ref{fig:apphorizon}). Extending the horizon lowers PR-AUC from 0.96 (48~h) to 0.80, 0.69 and 0.54 (72, 96 and 168~h), and what remains beyond 48~h comes from the time since replacement, i.e.\ component age, which a periodic policy already uses. Hence 48~h is the useful horizon for condition-based decisions, with a median lead of 45~h; 72~h results are reported for completeness.
 
-Per component, test PR-AUC is 0.97--1.00 at 24~h, 0.95--0.98 at 48~h and 0.71--0.82 at 72~h, except comp1 at 48~h (0.63, against 0.90 in cross-validation). 30--42~h before each of the 108--111 test failures, before the matching error is logged, the most likely component is the failing one in 97--99\% of cases (82--88\% at 47~h), so the plan can name the part to replace.
+Per component, test PR-AUC is 0.99--1.00 at 24~h, 0.95--0.98 at 48~h and 0.71--0.82 at 72~h, except comp1 at 48~h (0.63, against 0.90 in cross-validation; Appendix~\ref{app:comp}). 30--42~h before each of the 108--111 test failures, before the matching error is logged, the most likely component is the failing one in 97--99\% of cases (82--88\% at 47~h), so the plan can name the part to replace.
 
-SHAP shows how the explanation changes with the horizon. At 24~h the time since the last error, recent errors and the mean voltage dominate; at 48 and 72~h the time since the last replacement of each component leads, followed by mean rotation and recent errors. Locally, the highest-risk machine on 1~December (machine 55, calibrated risk 0.97 at 24~h, comp1 as the likely part; comp1 failed the next day) is explained by an error in the current hour, a 24~h mean voltage of 194~V (typically 171~V) and two errors in the last 24~h; such factors accompany each planned intervention. Some effects of time since replacement are not monotone, possibly a generator artefact (86\% of replacement intervals are multiples of 15 days).
+SHAP shows how the explanation changes with the horizon (Fig.~\ref{fig:appshap} for 48~h). At 24~h the time since the last error, recent errors and the mean voltage dominate; at 48 and 72~h the time since the last replacement of each component leads, followed by mean rotation and recent errors. Locally, the highest-risk machine on 1~December (machine 55, calibrated risk 0.97 at 24~h, comp1 as the likely part; comp1 failed the next day) is explained by an error in the current hour, a 24~h mean voltage of 194~V (typically 171~V) and two errors in the last 24~h; such factors accompany each planned intervention. Some effects of time since replacement are not monotone, possibly a generator artefact (86\% of replacement intervals are multiples of 15 days).
 
 % E2 priorities: risk ranking vs TOPSIS (expected cost, criticality covered, weight sensitivity).
 % E3 optimisation: GA vs tabu search (total cost, feasibility, delays, runtime, variability
@@ -205,5 +206,99 @@ SHAP shows how the explanation changes with the horizon. At 24~h the time since 
 
 \bibliographystyle{splncs04}
 \bibliography{references}
+
+% Appendix: supplementary material, outside the 12-page limit; nothing essential here.
+\clearpage
+\appendix
+\renewcommand{\theHsection}{appendix.\Alph{section}}  % unique hyperref anchors
+\section{Supplementary Material}\label{app:supp}
+\subsection{Preprocessing}\label{app:prep}
+\begin{table}[H]\centering\caption{Preprocessing alternatives at $H=24$~h (validation PR-AUC). Bold: retained.}\label{tab:appprep}\scriptsize
+\begin{tabular}{@{}lllccc@{}}\toprule
+Model & Imbalance & Scaling & PCA & Features & PR-AUC \\ \midrule
+LR & class weights & standard & no & 96 & 0.8616 \\
+LR & class weights & min--max & no & 96 & 0.8448 \\
+LR & class weights & standard & yes & 59 & 0.8232 \\
+LR & SMOTE & standard & no & 96 & \textbf{0.8807} \\
+LR & SMOTE & min--max & no & 96 & 0.8617 \\
+LR & SMOTE & standard & yes & 59 & 0.8455 \\
+RF & class weights & -- & no & 96 & 0.9985 \\
+RF & SMOTE & -- & no & 96 & \textbf{0.9988} \\
+LightGBM & class weights & -- & no & 96 & 0.9983 \\
+LightGBM & SMOTE & -- & no & 96 & \textbf{0.9992} \\
+\bottomrule\end{tabular}\end{table}
+\subsection{Features}\label{app:feat}
+\begin{table}[H]\centering\caption{Feature families after the correlation filter (96 of 100).}\label{tab:appfeat}\scriptsize
+\begin{tabular}{@{}lcp{8.2cm}@{}}\toprule
+Family & $n$ & Content \\ \midrule
+Sensor windows & 56 & per sensor, last 8 and 24~h: mean, min., max., std., range, slope, changes between windows \\
+Sensor extremes & 8 & hours since each sensor last exceeded its 95th / fell below its 5th training percentile \\
+Errors & 13 & error counts in 8 and 24~h (total and per type), hours since the last error (total and per type) \\
+Past failures & 8 & failure counts in 8 and 24~h, hours since the last failure, cumulative failures (total and per component) \\
+Maintenance & 6 & hours since the last replacement of each component and their mean, preventive replacements in 30 days \\
+Machine & 5 & age and one-hot model \\
+\bottomrule\end{tabular}\end{table}
+\sloppy The filter drops the four \texttt{*\_mean\_of\_means} ($|r|>0.95$ with the 24~h mean). Permutation importance finds no positive effect at any horizon for \texttt{failure\_8h}, \texttt{failure\_24h}, \texttt{pressure\_range\_8h}, \texttt{rotate\_range\_8h}, \texttt{volt\_low\_hours\_since}, \texttt{pressure\_std\_of\_stds} and \texttt{vibration\_std\_of\_stds}.
+\subsection{Hyperparameters}\label{app:hyper}
+\begin{table}[H]\centering\caption{Hyperparameter grid: cross-validation PR-AUC on the training block. Bold: best per model and horizon; $\star$: selected model.}\label{tab:apphyper}\scriptsize
+\begin{tabular}{@{}llccc@{}}\toprule
+Model & Configuration & 24 h & 48 h & 72 h \\ \midrule
+LR & $C=0.01$ & 0.8527 & \textbf{0.5328} & \textbf{0.3964} \\
+ & $C=0.1$ & 0.8531 & 0.5314 & 0.3950 \\
+ & $C=1$ & \textbf{0.8555} & 0.5309 & 0.3950 \\
+\midrule
+RF & leaf 5 & 0.9990 & \textbf{0.9151} & 0.7960 \\
+ & leaf 20 & \textbf{0.9992} & 0.9122 & \textbf{0.7975}$^\star$ \\
+ & leaf 50 & 0.9986 & 0.9032 & 0.7899 \\
+\midrule
+LightGBM & 15/0.05 & 0.9997 & 0.9255 & 0.7138 \\
+ & 15/0.1 & \textbf{0.9998}$^\star$ & 0.9290 & 0.7130 \\
+ & 63/0.05 & 0.9977 & 0.9368 & \textbf{0.7625} \\
+ & 63/0.1 & 0.9967 & \textbf{0.9377}$^\star$ & 0.7593 \\
+\bottomrule\end{tabular}\end{table}
+\begin{table}[H]\centering\caption{Hyperparameters selected per component (LightGBM: leaves / learning rate; RF: minimum leaf size).}\label{tab:apphypercomp}\scriptsize
+\begin{tabular}{@{}lccc@{}}\toprule
+Component & 24 h (LightGBM) & 48 h (LightGBM) & 72 h (RF) \\ \midrule
+comp1 & 63/0.05 & 63/0.1 & leaf 20 \\
+comp2 & 63/0.05 & 63/0.05 & leaf 50 \\
+comp3 & 63/0.05 & 63/0.05 & leaf 5 \\
+comp4 & 63/0.1 & 15/0.05 & leaf 20 \\
+\bottomrule\end{tabular}\end{table}
+\subsection{Calibration}\label{app:calib}
+\begin{table}[H]\centering\caption{Calibration on validation: Brier score of Platt scaling and isotonic regression (2-fold time cross-fit). Platt is used throughout.}\label{tab:appcalib}\scriptsize
+\begin{tabular}{@{}llcc@{}}\toprule
+$H$ & Model & Platt & Isotonic \\ \midrule
+24 h & LR & 0.00469 & 0.00463 \\
+ & RF & 0.00024 & 0.00024 \\
+ & LightGBM & 0.00016 & 0.00017 \\
+\midrule
+48 h & LR & 0.02204 & 0.02214 \\
+ & RF & 0.00714 & 0.00709 \\
+ & LightGBM & 0.00677 & 0.00686 \\
+\midrule
+72 h & LR & 0.03807 & 0.03788 \\
+ & RF & 0.02114 & 0.02133 \\
+ & LightGBM & 0.02228 & 0.02203 \\
+\bottomrule\end{tabular}\end{table}
+\subsection{Per-Component Prediction}\label{app:comp}
+\begin{table}[H]\centering\caption{Per-component test PR-AUC (cross-validation in brackets).}\label{tab:appcomp}\scriptsize
+\begin{tabular}{@{}lccc@{}}\toprule
+Component & 24 h & 48 h & 72 h \\ \midrule
+comp1 & 0.991 (0.999) & 0.633 (0.901) & 0.706 (0.679) \\
+comp2 & 1.000 (1.000) & 0.945 (0.924) & 0.740 (0.700) \\
+comp3 & 1.000 (0.998) & 0.982 (0.954) & 0.816 (0.765) \\
+comp4 & 0.999 (1.000) & 0.970 (0.960) & 0.746 (0.763) \\
+\bottomrule\end{tabular}\end{table}
+\begin{table}[H]\centering\caption{Share of test failures (\%) whose most likely component is the failing one, by hours before the failure.}\label{tab:appright}\scriptsize
+\begin{tabular}{@{}lccccc@{}}\toprule
+Hours before & 24 h & 30 h & 36 h & 42 h & 47 h \\ \midrule
+$H=48$~h & 100 & 97 & 97 & 99 & 88 \\
+$H=72$~h & 100 & 97 & 98 & 99 & 82 \\
+Failures & 111 & 111 & 108 & 108 & 108 \\
+\bottomrule\end{tabular}\end{table}
+\subsection{Prediction Horizon}\label{app:horizon}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/horizon_en.pdf}\caption{Why 48~h: (a) largest shift of the 24~h sensor means, in standard deviations, by hours before a failure; (b) share of hours in which a sensors-only 72~h model raises an alert. Dotted line: 48~h; dashed: rate far from any failure.}\label{fig:apphorizon}\end{figure}
+\subsection{Explanations}\label{app:shap}
+\begin{figure}[H]\centering\includegraphics[width=0.6\textwidth]{figures/shap_48h.pdf}\caption{SHAP values of the selected model for $H=48$~h (LightGBM) on 1\,000 balanced test hours; colour is the feature value.}\label{fig:appshap}\end{figure}
 
 \end{document}
