@@ -83,7 +83,7 @@ cd paper && latexmk -pdf main.tex
 ## Próximos passos
 
 **Previsão (pendentes)**
-1. (Opcional) IC95 % por bootstrap de máquinas na Tabela 3.
+1. (Opcional) IC95 % por bootstrap de máquinas na Tabela 2 (resultados no teste).
 
 **Planeamento — PLNTDIA** (ver plano, secções 5–7)
 1. Cenário simulado documentado: custos preventivo/corretivo por componente, durações, técnicos por turno. Valores retirados da literatura (candidatos: wang2025, einabadi2023, tusar2024), com análise de sensibilidade.
@@ -95,4 +95,4 @@ cd paper && latexmk -pdf main.tex
 **Artigo**
 - Capítulo 4 (planeamento), resultados E2–E5, conclusão e resumo; linha "This work" da Tabela 1.
 - Faltam referências de pesquisa tabu.
-- Espaço: restam ~2 páginas para o planeamento; a parte de previsão ocupa ~3,5. Se faltar espaço: encolher o estado da arte e a Tabela 4.
+- Espaço: restam ~2 páginas para o planeamento; a parte de previsão ocupa ~3,5. Se faltar espaço: encolher o estado da arte e a Tabela 3 (cenários).
