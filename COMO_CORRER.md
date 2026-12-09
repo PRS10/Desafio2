@@ -17,7 +17,7 @@ Para confirmar que ficou bem:
 .venv/bin/python -c "import lightgbm, imblearn, sklearn, shap; print('ok')"
 ```
 
-O `explain.py`, o `plot_dataset.py` e o `plot_appendix.py` usam LaTeX para as fontes das figuras: é preciso ter o MacTeX ou o TeX Live instalado.
+O `explain.py`, o `plot_dataset.py` e o `plot_horizon.py` usam LaTeX para as fontes das figuras: é preciso ter o MacTeX ou o TeX Live instalado.
 
 ### Alternativa: Docker (Mac, Windows ou Linux, sem instalar Python)
 
@@ -31,7 +31,7 @@ docker compose run --rm --entrypoint python modelo src/ablation.py D   # um scri
 ```
 
 - **Memória:** no Docker Desktop, em *Settings → Resources*, dar **pelo menos 6 GB** ao Docker. Com menos, o treino é interrompido (`exit code 137`, "Killed").
-- **Figuras:** a imagem não tem LaTeX, por isso o `explain.py`, o `plot_dataset.py` e o `plot_appendix.py` usam a fonte normal do matplotlib. Para as figuras finais do artigo, correr esses três scripts com o `.venv` num computador com LaTeX.
+- **Figuras:** a imagem não tem LaTeX, por isso o `explain.py`, o `plot_dataset.py` e o `plot_horizon.py` usam a fonte normal do matplotlib. Para as figuras finais do artigo, correr esses três scripts com o `.venv` num computador com LaTeX.
 - **Tempo e números:** com a grelha de hiperparâmetros, o E1 demora ~65 min com o `.venv` num Mac com 8 CPUs; no Docker conte com ~30 % a mais. O Docker foi testado antes da grelha (modo `rapido` em ~33 min, contra ~25 min com o `.venv`), com os mesmos resultados nos modelos escolhidos (diferença máxima de PR-AUC: 0,0004).
 - **Linux:** para os ficheiros gerados não ficarem do utilizador root, acrescentar `--user $(id -u):$(id -g)` ao `docker compose run`.
 - **Notebook:** continua a abrir-se com o `.venv` (é mais simples). No Docker é preciso a extensão *Dev Containers* do VS Code.
@@ -54,7 +54,7 @@ A ordem importa: cada passo usa o que o anterior gerou.
 | 3 | `.venv/bin/python src/ablation.py` | E1b: cenários de features (A), relevância por feature (B), horizonte (C) e sinal dos sensores (D) e peça certa por antecedência (E, usa as previsões do passo 2). Pode correr-se só uma parte: `src/ablation.py D` | ~20 min | `results/e1b_cenarios/` |
 | 4 | `.venv/bin/python src/explain.py` | SHAP global e local dos modelos escolhidos | ~1–2 min | `results/shap/` |
 | 5 | `.venv/bin/python src/plot_dataset.py` | figura do dataset para o artigo | ~10 s | `paper/figures/dataset.pdf` |
-| 6 | `.venv/bin/python src/plot_appendix.py` | figuras do anexo: horizonte de 48 h (EN e PT) e SHAP a 48 h | ~5 s | `paper/figures/horizon_*.pdf`, `shap_48h.pdf` |
+| 6 | `.venv/bin/python src/plot_horizon.py` | figura do horizonte de 48 h (EN e PT) | ~5 s | `paper/figures/horizon_*.pdf` |
 | — | `.venv/bin/python src/export_features_excel.py` | (opcional) lista das features em Excel | ~1 s | `results/dados/features.xlsx` |
 
 Acrescentar `-W ignore` (por exemplo `.venv/bin/python -W ignore src/train.py`) esconde os avisos de versões do scikit-learn, que não afetam os resultados.

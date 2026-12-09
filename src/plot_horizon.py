@@ -1,18 +1,14 @@
-"""Appendix figures of the paper (run after ablation.py and explain.py).
-
-A.6 why 48 h: sensor shift and sensors-only alert rate by hours before a failure
-    (results/e1b_cenarios/e1b_sensor_signal_by_time_to_failure.csv, ablation.py part D), in English and Portuguese.
-A.7 SHAP beeswarm of the 48 h model, copied from results/shap/.
-Usage: .venv/bin/python src/plot_appendix.py  ->  paper/figures/horizon_{en,pt}.pdf, shap_48h.pdf
+"""Paper figure "Why 48 h" (run after ablation.py): sensor shift and sensors-only alert rate by hours
+before a failure (results/e1b_cenarios/e1b_sensor_signal_by_time_to_failure.csv, ablation.py part D).
+Usage: .venv/bin/python src/plot_horizon.py  ->  paper/figures/horizon_en.pdf, horizon_pt.pdf
 """
-import shutil
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from config import FIGURES, RES_E1B, RES_SHAP, USE_TEX  # noqa: E402
+from config import FIGURES, RES_E1B, USE_TEX  # noqa: E402
 
 BLUE, INK, MUTED, GRID = "#257de0", "#191919", "#666666", "#e6e6e6"
 plt.rcParams.update({"font.size": 7, "axes.spines.top": False, "axes.spines.right": False,
@@ -57,5 +53,4 @@ for lang, t in TEXT.items():
     ax[1].set_ylim(0, 100)
     fig.savefig(FIGURES / f"horizon_{lang}.pdf", bbox_inches="tight")
     plt.close(fig)
-shutil.copy(RES_SHAP / "shap_beeswarm_48h.pdf", FIGURES / "shap_48h.pdf")
-print("saved", [f"horizon_{lang}.pdf" for lang in TEXT] + ["shap_48h.pdf"])
+print("saved", [f"horizon_{lang}.pdf" for lang in TEXT])

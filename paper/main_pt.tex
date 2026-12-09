@@ -6,7 +6,6 @@
 \usepackage{icomma}   % vírgula decimal em modo matemático
 \usepackage{graphicx}
 \usepackage{booktabs}
-\usepackage{float}       % [H]: appendix floats stay under their subsection
 \usepackage{amssymb}
 \usepackage{hyperref}
 \usepackage{color}
@@ -110,11 +109,11 @@ O conjunto de dados~\cite{azurepdm} cobre 100 máquinas em 2015 (Fig.~\ref{fig:d
 
 \subsection{Pré-processamento}
 
-Aplicam-se os cinco passos do guia da unidade curricular, comparando as alternativas pela PR-AUC na validação a 24~h (Anexo~\ref{app:prep}). \emph{Preparação}: não há valores em falta, duplicados nem horas em falta, pelo que nada é imputado; os valores extremos dos sensores são mantidos porque antecedem as avarias; as primeiras 30~h de cada máquina (janelas incompletas) são descartadas e o modelo da máquina é codificado em \emph{one-hot}. \emph{Aumento}: como sugerido por especialistas de manutenção, cada sensor é resumido nas últimas $x=8$~h e $3x=24$~h (média, mínimo, máximo, desvio-padrão, amplitude, declive por mínimos quadrados e as suas variações), e as variáveis de eventos contam erros e avarias e dão as horas desde o último erro, a última avaria, a última ultrapassagem de limiar (percentis 95/5 do período de treino) e a última substituição de cada componente, mais as substituições preventivas em 30 dias: 100 variáveis (Anexo~\ref{app:feat}). As médias de 24~h dos sensores separam as classes cerca de três vezes melhor do que as leituras brutas (diferença padronizada de $-1,61$ contra $-0,55$ na rotação), enquanto os desvios-padrão quase não diferem: as avarias seguem-se a uma mudança de nível, não a mais oscilação. O SMOTE~\cite{chawla2002smote} reamostra a classe minoritária até 25\% da maioritária dentro de cada pipeline; supera os pesos de classe nos três modelos. \emph{Redução}: um filtro de correlação ($|r|>0,95$, ajustado no treino) mantém 96 variáveis; a PCA baixa a PR-AUC e esconde as variáveis das explicações, pelo que não é usada. \emph{Divisão}: horas consecutivas partilham janelas sobrepostas, pelo que uma divisão aleatória estratificada poria linhas quase idênticas no treino e no teste; os blocos de treino (janeiro--agosto), validação (setembro--outubro) e teste (novembro--dezembro) são separados por intervalos de $H$ horas, para que nenhuma janela de etiqueta atravesse uma fronteira, e têm taxas de positivos semelhantes (1,8--2,0\% a 24~h). \emph{Escala}: padronização só na RL (melhor do que min--max); as árvores são invariantes à escala.
+Aplicam-se os cinco passos do guia da unidade curricular, comparando as alternativas pela PR-AUC na validação a 24~h. \emph{Preparação}: não há valores em falta, duplicados nem horas em falta, pelo que nada é imputado; os valores extremos dos sensores são mantidos porque antecedem as avarias; as primeiras 30~h de cada máquina (janelas incompletas) são descartadas e o modelo da máquina é codificado em \emph{one-hot}. \emph{Aumento}: como sugerido por especialistas de manutenção, cada sensor é resumido nas últimas $x=8$~h e $3x=24$~h (média, mínimo, máximo, desvio-padrão, amplitude, declive por mínimos quadrados e as suas variações), e as variáveis de eventos contam erros e avarias e dão as horas desde o último erro, a última avaria, a última ultrapassagem de limiar (percentis 95/5 do período de treino) e a última substituição de cada componente, mais as substituições preventivas em 30 dias: 100 variáveis. As médias de 24~h dos sensores separam as classes cerca de três vezes melhor do que as leituras brutas (diferença padronizada de $-1,61$ contra $-0,55$ na rotação), enquanto os desvios-padrão quase não diferem: as avarias seguem-se a uma mudança de nível, não a mais oscilação. O SMOTE~\cite{chawla2002smote} reamostra a classe minoritária até 25\% da maioritária dentro de cada pipeline (RL: 0,881 contra 0,862 com pesos de classe). \emph{Redução}: um filtro de correlação ($|r|>0,95$, ajustado no treino) mantém 96 variáveis; a PCA (59 componentes) baixa a PR-AUC para 0,846 e esconde as variáveis das explicações, pelo que não é usada. \emph{Divisão}: horas consecutivas partilham janelas sobrepostas, pelo que uma divisão aleatória estratificada poria linhas quase idênticas no treino e no teste; os blocos de treino (janeiro--agosto), validação (setembro--outubro) e teste (novembro--dezembro) são separados por intervalos de $H$ horas, para que nenhuma janela de etiqueta atravesse uma fronteira, e têm taxas de positivos semelhantes (1,8--2,0\% a 24~h). \emph{Escala}: padronização só na RL (min--max: 0,862); as árvores são invariantes à escala.
 
 \subsection{Modelos e Avaliação}
 
-A regressão logística (RL) é a referência interpretável, e a floresta aleatória (RF, \emph{bagging}) e o LightGBM (\emph{boosting}) as duas famílias de \emph{ensembles}. Os hiperparâmetros são escolhidos numa grelha pequena (RL: $C$; RF: tamanho mínimo da folha; LightGBM: folhas $\times$ taxa de aprendizagem; Anexo~\ref{app:hyper}) pela PR-AUC em validação cruzada \emph{forward chaining} no bloco de treino (três blocos temporais consecutivos, cada um precedido por um intervalo de $H$ horas), que também escolhe o modelo de cada horizonte. O valor usado para ordenar é o log-odds; no LightGBM é a margem bruta, porque as suas probabilidades saturam em precisão dupla (abaixo de $10^{-6}$ em 98\% das horas) e empatariam a maioria das máquinas. O planeamento usa $p\cdot C^{f}$ como custo esperado da avaria, por isso os valores são calibrados na validação com \emph{Platt scaling}~\cite{platt1999}. A regressão isotónica~\cite{zadrozny2002} é no máximo 0,0003 melhor no Brier (ajuste cruzado nos dois meses de validação; Anexo~\ref{app:calib}), mas, sendo uma função em escada, punha $p=0$ em até 98\% das horas do teste, deixando máquinas empatadas no plano; o Platt mantém a ordenação do modelo e, com dois parâmetros, sobreajusta menos quando há poucos positivos~\cite{niculescu2005}. Impõe-se depois $p_{24}\le p_{48}\le p_{72}$ por máximo acumulado. Para indicar a peça a substituir, o modelo escolhido é também ajustado por componente, com a sua própria pesquisa em grelha (4 componentes $\times$ 3 horizontes, multi-etiqueta, porque as avarias podem coincidir). A referência é uma regra sem aprendizagem (R1: erros nas últimas 24~h, limiar fixado na validação). As métricas são a PR-AUC (os positivos são raros), a precisão, a sensibilidade e o F1 no limiar que maximiza o F1 na validação, e o Brier; por avaria, a percentagem detetada e a antecedência mediana do primeiro alerta. O SHAP (TreeExplainer) explica os modelos escolhidos em 1\,000 horas equilibradas do teste.
+A regressão logística (RL) é a referência interpretável, e a floresta aleatória (RF, \emph{bagging}) e o LightGBM (\emph{boosting}) as duas famílias de \emph{ensembles}. Os hiperparâmetros são escolhidos numa grelha pequena (RL: $C$; RF: tamanho mínimo da folha; LightGBM: folhas $\times$ taxa de aprendizagem) pela PR-AUC em validação cruzada \emph{forward chaining} no bloco de treino (três blocos temporais consecutivos, cada um precedido por um intervalo de $H$ horas), que também escolhe o modelo de cada horizonte. O valor usado para ordenar é o log-odds; no LightGBM é a margem bruta, porque as suas probabilidades saturam em precisão dupla (abaixo de $10^{-6}$ em 98\% das horas) e empatariam a maioria das máquinas. O planeamento usa $p\cdot C^{f}$ como custo esperado da avaria, por isso os valores são calibrados na validação com \emph{Platt scaling}~\cite{platt1999}. A regressão isotónica~\cite{zadrozny2002} é no máximo 0,0003 melhor no Brier (ajuste cruzado nos dois meses de validação), mas, sendo uma função em escada, punha $p=0$ em até 98\% das horas do teste, deixando máquinas empatadas no plano; o Platt mantém a ordenação do modelo e, com dois parâmetros, sobreajusta menos quando há poucos positivos~\cite{niculescu2005}. Impõe-se depois $p_{24}\le p_{48}\le p_{72}$ por máximo acumulado. Para indicar a peça a substituir, o modelo escolhido é também ajustado por componente, com a sua própria pesquisa em grelha (4 componentes $\times$ 3 horizontes, multi-etiqueta, porque as avarias podem coincidir). A referência é uma regra sem aprendizagem (R1: erros nas últimas 24~h, limiar fixado na validação). As métricas são a PR-AUC (os positivos são raros), a precisão, a sensibilidade e o F1 no limiar que maximiza o F1 na validação, e o Brier; por avaria, a percentagem detetada e a antecedência mediana do primeiro alerta. O SHAP (TreeExplainer) explica os modelos escolhidos em 1\,000 horas equilibradas do teste.
 
 \section{Modelo de Planeamento da Manutenção}
 \label{sec:planning}
@@ -136,7 +135,7 @@ A Tabela~\ref{tab:e1} apresenta os resultados no teste. Os modelos de árvores s
 
 \begin{table}[t]
 \centering
-\caption{Resultados no teste (novembro--dezembro), probabilidades calibradas. $\star$: modelo escolhido por validação cruzada (hiperparâmetros no Anexo~\ref{app:hyper}). Antec.: horas medianas entre o primeiro alerta e a avaria.}
+\caption{Resultados no teste (novembro--dezembro), probabilidades calibradas. $\star$: modelo escolhido por validação cruzada (LightGBM com 15 folhas e taxa 0,1 a 24~h; 63 folhas e taxa 0,1 a 48~h; RF com folha mínima 20 a 72~h). Antec.: horas medianas entre o primeiro alerta e a avaria.}
 \label{tab:e1}
 \scriptsize
 \begin{tabular}{@{}llcccccc@{}}
@@ -163,7 +162,7 @@ $H$ & Modelo & PR-AUC & Precisão & Sensib. & F1 & Brier & Antec. (h) \\
 
 Os resultados quase perfeitos a 24~h exigem cautela. Neste conjunto sintético, 743 das 761 avarias são precedidas por um erro exatamente 24~h antes, e o tipo de erro corresponde ao componente que avaria (error1 com comp1, error2 e error3 com comp2, error4 com comp3, error5 com comp4). Ainda assim, a regra R1 sozinha só chega a 0,46 de PR-AUC, pelo que os modelos acrescentam muito mais do que o artefacto.
 
-A Tabela~\ref{tab:ablation} compara cenários de variáveis de entrada (LightGBM, o mesmo pipeline). A 24~h dominam os erros: só com os erros chega-se a 0,80 e só com os sensores a 0,27. Retirar as avarias passadas e as substituições deixa as 24~h inalteradas, o que também afasta fugas de informação dos registos de manutenção corretiva. A 48 e 72~h, a previsão assenta nas janelas dos sensores ($-0,06$/$-0,11$) e no tempo desde a substituição ($-0,04$/$-0,05$), enquanto os extremos dos sensores, as avarias passadas e os dados da máquina são redundantes. Variável a variável, a importância por permutação na validação identifica 7 variáveis que nunca ajudam (p.\,ex.\ \texttt{failure\_8h}, \texttt{*\_range\_8h}; todas no Anexo~\ref{app:feat}); sem elas, ou só com as 20 mais importantes, o resultado é o mesmo.
+A Tabela~\ref{tab:ablation} compara cenários de variáveis de entrada (LightGBM, o mesmo pipeline). A 24~h dominam os erros: só com os erros chega-se a 0,80 e só com os sensores a 0,27. Retirar as avarias passadas e as substituições deixa as 24~h inalteradas, o que também afasta fugas de informação dos registos de manutenção corretiva. A 48 e 72~h, a previsão assenta nas janelas dos sensores ($-0,06$/$-0,11$) e no tempo desde a substituição ($-0,04$/$-0,05$), enquanto os extremos dos sensores, as avarias passadas e os dados da máquina são redundantes. Variável a variável, a importância por permutação na validação identifica 7 variáveis que nunca ajudam (p.\,ex.\ \texttt{failure\_8h}, \texttt{*\_range\_8h}); sem elas, ou só com as 20 mais importantes, o resultado é o mesmo.
 
 \begin{table}[t]
 \centering
@@ -189,11 +188,18 @@ Sem as 7 que nunca ajudam           & 1,000 & 0,957 & 0,793 \\
 \end{tabular}
 \end{table}
 
-Para lá das 48~h, a previsão deixa de refletir o estado da máquina. As médias de 24~h dos sensores afastam-se 1,3--1,7 desvios-padrão nas últimas 36~h antes de uma avaria e 0,48 entre as 36 e as 48~h, mas menos de 0,09 antes disso. Um modelo de 72~h só com sensores dá alertas em 92\% das horas das últimas 36~h, 63\% entre as 36 e as 48~h e 7--9\% entre as 48 e as 72~h, a mesma taxa que longe de qualquer avaria (9\%; Fig.~\ref{fig:apphorizon}). Alargar o horizonte baixa a PR-AUC de 0,96 (48~h) para 0,80, 0,69 e 0,54 (72, 96 e 168~h), e o que resta para lá das 48~h vem do tempo desde a substituição, isto é, da idade do componente, que uma política periódica já usa. Assim, 48~h é o horizonte útil para decisões baseadas na condição, com uma antecedência mediana de 45~h; os resultados a 72~h são apresentados por completude.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/horizon_pt.pdf}
+\caption{Porquê 48~h: (a) maior afastamento das médias de 24~h dos sensores, em desvios-padrão, por horas antes de uma avaria; (b) percentagem de horas em que um modelo de 72~h só com sensores dá alerta. Linha pontilhada: 48~h; tracejada: taxa longe de qualquer avaria.}
+\label{fig:horizon}
+\end{figure}
 
-Por componente, a PR-AUC no teste é de 0,99--1,00 a 24~h, 0,95--0,98 a 48~h e 0,71--0,82 a 72~h, exceto o comp1 a 48~h (0,63, contra 0,90 na validação cruzada; Anexo~\ref{app:comp}). Entre 30 e 42~h antes de cada uma das 108--111 avarias do teste, antes de o erro correspondente ser registado, o componente mais provável é o que avaria em 97--99\% dos casos (82--88\% às 47~h), pelo que o plano pode indicar a peça a substituir.
+Para lá das 48~h, a previsão deixa de refletir o estado da máquina (Fig.~\ref{fig:horizon}). As médias de 24~h dos sensores afastam-se 0,48--1,7 desvios-padrão nas últimas 48~h antes de uma avaria, mas menos de 0,09 antes disso, e um modelo de 72~h só com sensores alerta entre as 48 e as 72~h antes de uma avaria tantas vezes como longe de qualquer avaria (7--9\% contra 9\%). Alargar o horizonte baixa a PR-AUC de 0,96 (48~h) para 0,80, 0,69 e 0,54 (72, 96 e 168~h); o que resta para lá das 48~h é a idade do componente (tempo desde a substituição), que uma política periódica já usa. Assim, aqui 48~h é o horizonte útil para decisões baseadas na condição, com uma antecedência mediana de 45~h; os resultados a 72~h são apresentados por completude. O valor de 48~h é uma propriedade deste conjunto sintético; o que se transfere para dados reais é o procedimento: medir com que antecedência o sinal do estado da máquina aparece antes das avarias e fixar aí o horizonte.
 
-O SHAP mostra como a explicação muda com o horizonte (Fig.~\ref{fig:appshap} para 48~h). A 24~h dominam as horas desde o último erro, os erros recentes e a tensão média; a 48 e 72~h lidera o tempo desde a última substituição de cada componente, seguido da rotação média e dos erros recentes. Localmente, a máquina de maior risco a 1 de dezembro (máquina 55, risco calibrado de 0,97 a 24~h, com o comp1 como peça provável; o comp1 avariou no dia seguinte) é explicada por um erro na hora atual, uma tensão média de 24~h de 194~V (normalmente 171~V) e dois erros nas últimas 24~h; estes fatores acompanham cada intervenção planeada. Alguns efeitos do tempo desde a substituição não são monótonos, possivelmente um artefacto do gerador (86\% dos intervalos entre substituições são múltiplos de 15 dias).
+Por componente, a PR-AUC no teste é de 0,99--1,00 a 24~h, 0,95--0,98 a 48~h e 0,71--0,82 a 72~h, exceto o comp1 a 48~h (0,63, contra 0,90 na validação cruzada). Entre 30 e 42~h antes de cada uma das 108--111 avarias do teste, antes de o erro correspondente ser registado, o componente mais provável é o que avaria em 97--99\% dos casos (82--88\% às 47~h), pelo que o plano pode indicar a peça a substituir.
+
+O SHAP mostra como a explicação muda com o horizonte. A 24~h dominam as horas desde o último erro, os erros recentes e a tensão média; a 48 e 72~h lidera o tempo desde a última substituição de cada componente, seguido da rotação média e dos erros recentes. Localmente, a máquina de maior risco a 1 de dezembro (máquina 55, risco calibrado de 0,97 a 24~h, com o comp1 como peça provável; o comp1 avariou no dia seguinte) é explicada por um erro na hora atual, uma tensão média de 24~h de 194~V (normalmente 171~V) e dois erros nas últimas 24~h; estes fatores acompanham cada intervenção planeada. Alguns efeitos do tempo desde a substituição não são monótonos, possivelmente um artefacto do gerador (86\% dos intervalos entre substituições são múltiplos de 15 dias).
 
 % E2 prioridades: ordenação por risco vs TOPSIS.
 % E3 otimização: AG vs pesquisa tabu (custo, viabilidade, atrasos, tempo, várias sementes).
@@ -208,99 +214,5 @@ O SHAP mostra como a explicação muda com o horizonte (Fig.~\ref{fig:appshap} p
 \bibliographystyle{splncs04}
 \bibliography{references}
 
-% Appendix: supplementary material, outside the 12-page limit; nothing essential here.
-\clearpage
-\appendix
-\renewcommand{\theHsection}{appendix.\Alph{section}}  % unique hyperref anchors
-\renewcommand{\appendixname}{Anexo}
-\section{Material Suplementar}\label{app:supp}
-\subsection{Pré-processamento}\label{app:prep}
-\begin{table}[H]\centering\caption{Alternativas de pré-processamento a $H=24$~h (PR-AUC na validação). A negrito: as escolhidas.}\label{tab:appprep}\scriptsize
-\begin{tabular}{@{}lllccc@{}}\toprule
-Modelo & Desequilíbrio & Escala & PCA & Variáveis & PR-AUC \\ \midrule
-RL & pesos de classe & padronização & não & 96 & 0{,}8616 \\
-RL & pesos de classe & min--max & não & 96 & 0{,}8448 \\
-RL & pesos de classe & padronização & sim & 59 & 0{,}8232 \\
-RL & SMOTE & padronização & não & 96 & \textbf{0{,}8807} \\
-RL & SMOTE & min--max & não & 96 & 0{,}8617 \\
-RL & SMOTE & padronização & sim & 59 & 0{,}8455 \\
-RF & pesos de classe & -- & não & 96 & 0{,}9985 \\
-RF & SMOTE & -- & não & 96 & \textbf{0{,}9988} \\
-LightGBM & pesos de classe & -- & não & 96 & 0{,}9983 \\
-LightGBM & SMOTE & -- & não & 96 & \textbf{0{,}9992} \\
-\bottomrule\end{tabular}\end{table}
-\subsection{Variáveis}\label{app:feat}
-\begin{table}[H]\centering\caption{Famílias de variáveis depois do filtro de correlação (96 de 100).}\label{tab:appfeat}\scriptsize
-\begin{tabular}{@{}lcp{8.2cm}@{}}\toprule
-Família & $n$ & Conteúdo \\ \midrule
-Janelas dos sensores & 56 & por sensor, últimas 8 e 24~h: média, mín., máx., desvio-padrão, amplitude, declive, variações entre janelas \\
-Extremos dos sensores & 8 & horas desde que cada sensor ultrapassou o percentil 95 ou ficou abaixo do 5 do treino \\
-Erros & 13 & contagens de erros em 8 e 24~h (no total e por tipo), horas desde o último erro (no total e por tipo) \\
-Avarias passadas & 8 & contagens de avarias em 8 e 24~h, horas desde a última avaria, avarias acumuladas (no total e por componente) \\
-Manutenção & 6 & horas desde a última substituição de cada componente e a sua média, substituições preventivas em 30 dias \\
-Máquina & 5 & idade e modelo (\emph{one-hot}) \\
-\bottomrule\end{tabular}\end{table}
-\sloppy O filtro retira as quatro \texttt{*\_mean\_of\_means} ($|r|>0{,}95$ com a média de 24~h). A importância por permutação não encontra efeito positivo em nenhum horizonte para \texttt{failure\_8h}, \texttt{failure\_24h}, \texttt{pressure\_range\_8h}, \texttt{rotate\_range\_8h}, \texttt{volt\_low\_hours\_since}, \texttt{pressure\_std\_of\_stds} e \texttt{vibration\_std\_of\_stds}.
-\subsection{Hiperparâmetros}\label{app:hyper}
-\begin{table}[H]\centering\caption{Grelha de hiperparâmetros: PR-AUC na validação cruzada do bloco de treino. A negrito: a melhor por modelo e horizonte; $\star$: modelo escolhido.}\label{tab:apphyper}\scriptsize
-\begin{tabular}{@{}llccc@{}}\toprule
-Modelo & Configuração & 24 h & 48 h & 72 h \\ \midrule
-RL & $C=0.01$ & 0{,}8527 & \textbf{0{,}5328} & \textbf{0{,}3964} \\
- & $C=0.1$ & 0{,}8531 & 0{,}5314 & 0{,}3950 \\
- & $C=1$ & \textbf{0{,}8555} & 0{,}5309 & 0{,}3950 \\
-\midrule
-RF & folha 5 & 0{,}9990 & \textbf{0{,}9151} & 0{,}7960 \\
- & folha 20 & \textbf{0{,}9992} & 0{,}9122 & \textbf{0{,}7975}$^\star$ \\
- & folha 50 & 0{,}9986 & 0{,}9032 & 0{,}7899 \\
-\midrule
-LightGBM & 15/0.05 & 0{,}9997 & 0{,}9255 & 0{,}7138 \\
- & 15/0.1 & \textbf{0{,}9998}$^\star$ & 0{,}9290 & 0{,}7130 \\
- & 63/0.05 & 0{,}9977 & 0{,}9368 & \textbf{0{,}7625} \\
- & 63/0.1 & 0{,}9967 & \textbf{0{,}9377}$^\star$ & 0{,}7593 \\
-\bottomrule\end{tabular}\end{table}
-\begin{table}[H]\centering\caption{Hiperparâmetros escolhidos por componente (LightGBM: folhas / taxa de aprendizagem; RF: folha mínima).}\label{tab:apphypercomp}\scriptsize
-\begin{tabular}{@{}lccc@{}}\toprule
-Componente & 24 h (LightGBM) & 48 h (LightGBM) & 72 h (RF) \\ \midrule
-comp1 & 63/0{,}05 & 63/0{,}1 & folha 20 \\
-comp2 & 63/0{,}05 & 63/0{,}05 & folha 50 \\
-comp3 & 63/0{,}05 & 63/0{,}05 & folha 5 \\
-comp4 & 63/0{,}1 & 15/0{,}05 & folha 20 \\
-\bottomrule\end{tabular}\end{table}
-\subsection{Calibração}\label{app:calib}
-\begin{table}[H]\centering\caption{Calibração na validação: Brier do \emph{Platt scaling} e da regressão isotónica (ajuste cruzado temporal em 2 partes). Usa-se sempre o Platt.}\label{tab:appcalib}\scriptsize
-\begin{tabular}{@{}llcc@{}}\toprule
-$H$ & Modelo & Platt & Isotónica \\ \midrule
-24 h & RL & 0{,}00469 & 0{,}00463 \\
- & RF & 0{,}00024 & 0{,}00024 \\
- & LightGBM & 0{,}00016 & 0{,}00017 \\
-\midrule
-48 h & RL & 0{,}02204 & 0{,}02214 \\
- & RF & 0{,}00714 & 0{,}00709 \\
- & LightGBM & 0{,}00677 & 0{,}00686 \\
-\midrule
-72 h & RL & 0{,}03807 & 0{,}03788 \\
- & RF & 0{,}02114 & 0{,}02133 \\
- & LightGBM & 0{,}02228 & 0{,}02203 \\
-\bottomrule\end{tabular}\end{table}
-\subsection{Previsão por Componente}\label{app:comp}
-\begin{table}[H]\centering\caption{PR-AUC no teste por componente (validação cruzada entre parênteses).}\label{tab:appcomp}\scriptsize
-\begin{tabular}{@{}lccc@{}}\toprule
-Componente & 24 h & 48 h & 72 h \\ \midrule
-comp1 & 0{,}991 (0{,}999) & 0{,}633 (0{,}901) & 0{,}706 (0{,}679) \\
-comp2 & 1{,}000 (1{,}000) & 0{,}945 (0{,}924) & 0{,}740 (0{,}700) \\
-comp3 & 1{,}000 (0{,}998) & 0{,}982 (0{,}954) & 0{,}816 (0{,}765) \\
-comp4 & 0{,}999 (1{,}000) & 0{,}970 (0{,}960) & 0{,}746 (0{,}763) \\
-\bottomrule\end{tabular}\end{table}
-\begin{table}[H]\centering\caption{Percentagem de avarias do teste em que o componente mais provável é o que avaria, por horas antes da avaria.}\label{tab:appright}\scriptsize
-\begin{tabular}{@{}lccccc@{}}\toprule
-Horas antes & 24 h & 30 h & 36 h & 42 h & 47 h \\ \midrule
-$H=48$~h & 100 & 97 & 97 & 99 & 88 \\
-$H=72$~h & 100 & 97 & 98 & 99 & 82 \\
-Avarias & 111 & 111 & 108 & 108 & 108 \\
-\bottomrule\end{tabular}\end{table}
-\subsection{Horizonte de Previsão}\label{app:horizon}
-\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figures/horizon_pt.pdf}\caption{Porquê 48~h: (a) maior afastamento das médias de 24~h dos sensores, em desvios-padrão, por horas antes de uma avaria; (b) percentagem de horas em que um modelo de 72~h só com sensores dá alerta. Linha pontilhada: 48~h; tracejada: taxa longe de qualquer avaria.}\label{fig:apphorizon}\end{figure}
-\subsection{Explicações}\label{app:shap}
-\begin{figure}[H]\centering\includegraphics[width=0.6\textwidth]{figures/shap_48h.pdf}\caption{Valores SHAP do modelo escolhido para $H=48$~h (LightGBM) em 1\,000 horas equilibradas do teste; a cor é o valor da variável.}\label{fig:appshap}\end{figure}
 
 \end{document}

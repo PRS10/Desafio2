@@ -31,8 +31,8 @@ $PY -W ignore src/ablation.py | tee results/e1b_cenarios/e1b_log.txt
 passo "4/5 SHAP"
 $PY -W ignore src/explain.py
 
-passo "5/5 Figuras do artigo (dataset e anexo)"
+passo "5/5 Figuras do artigo (dataset e horizonte de 48 h)"
 $PY -W ignore src/plot_dataset.py
-$PY -W ignore src/plot_appendix.py
+$PY -W ignore src/plot_horizon.py
 
 echo; echo "Concluído. Resultados em results/, previsões em dataset/processed/predictions_test.pkl"
