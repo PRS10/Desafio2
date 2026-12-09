@@ -14,3 +14,6 @@ paper/*.log
 # Office lock files and editor/OS leftovers
 ~$*
 paper/*.synctex.gz
+
+# PDFs com direitos de autor: ficam só localmente (repositório público)
+docs/literatura/papers/
