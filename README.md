@@ -66,7 +66,7 @@ cd paper && latexmk -pdf main.tex
 **Previsão — experiência E1** (`src/train.py`, `results/e1_previsao/`)
 - Os 5 passos do guia: preparação, aumento (features + SMOTE), redução (filtro de correlação 100 → 96; PCA testado e rejeitado), divisão cronológica (treino jan–ago, validação set–out, teste nov–dez, com intervalo de H h), escalonamento (StandardScaler só na LR).
 - CV *forward chaining* no treino (3 dobras temporais com intervalo de H h). Antes usava `TimeSeriesSplit`, que, com as linhas ordenadas por máquina, dividia por máquinas; a correção não mudou os modelos escolhidos nem o teste.
-- Regra de referência R1 (nº de erros nas últimas 24 h): PR-AUC 0,46 / 0,26 / 0,21, muito abaixo dos modelos.
+- Regras de referência sem aprendizagem: R1 (nº de erros nas últimas 24 h), PR-AUC 0,46 / 0,26 / 0,21; R2 (houve algum erro nas últimas 24 h?), que apanha todas as avarias mas só 24 h antes e com precisão 0,20–0,23. Ambas muito abaixo dos modelos.
 - Resultados no teste (PR-AUC): 24 h LightGBM 1,000 · 48 h LightGBM 0,958 · 72 h RF 0,818 (escolhidos pela CV). A LR desce de 0,87 para 0,44 com o horizonte. Antecedência mediana do 1.º alerta dos modelos escolhidos: 45 h a 48/72 h.
 - O resultado a 24 h é quase perfeito por um artefacto do dataset sintético: 743 das 761 falhas têm um erro exatamente 24 h antes. Está discutido no artigo.
 - Hiperparâmetros: grelha pequena por modelo (`GRID` em `src/modelling.py`: C da LR, `min_samples_leaf` do RF, `num_leaves` × `learning_rate` do LightGBM), escolhida pela CV temporal do treino, por horizonte e por componente (`e1_hyperparameters*.csv`).

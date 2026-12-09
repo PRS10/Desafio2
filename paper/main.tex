@@ -108,7 +108,7 @@ The five steps of the course guide are applied, comparing alternatives by valida
 
 \subsection{Models and Evaluation}
 
-Logistic regression (LR) is the interpretable baseline, and random forest (RF, bagging) and LightGBM (boosting) the two ensemble families. Hyperparameters are chosen from a small grid (LR: $C$; RF: minimum leaf size; LightGBM: leaves $\times$ learning rate) by PR-AUC in forward-chaining cross-validation on the training block (three consecutive time folds, each preceded by an $H$-hour gap), which also selects the model for each horizon. The ranking score is the log-odds; for LightGBM it is the raw margin, because its probabilities saturate in double precision (below $10^{-6}$ for 98\% of hours) and would tie most machines. Planning uses $p\cdot C^{f}$ as expected failure cost, so scores are calibrated on validation with Platt scaling~\cite{platt1999}. Isotonic regression~\cite{zadrozny2002} is at most 0.0003 better in Brier score (cross-fit on the two validation months), but as a step function it set $p=0$ for up to 98\% of test hours, leaving machines tied in the plan; Platt keeps the model's ranking and, with two parameters, overfits less when positives are few~\cite{niculescu2005}. $p_{24}\le p_{48}\le p_{72}$ is then enforced by a cumulative maximum. To name the part to replace, the chosen model is also fitted per component with its own grid search (4 components $\times$ 3 horizons, multi-label since failures can coincide). The reference is a rule without learning (R1: errors in the last 24~h, threshold set on validation). Metrics are PR-AUC (positives are rare), precision, recall and F1 at the F1-optimal validation threshold, and Brier score; per failure event, the share detected and the median lead of the first alert. SHAP (TreeExplainer) explains the chosen models on 1\,000 balanced test hours.
+Logistic regression (LR) is the interpretable baseline, and random forest (RF, bagging) and LightGBM (boosting) the two ensemble families. Hyperparameters are chosen from a small grid (LR: $C$; RF: minimum leaf size; LightGBM: leaves $\times$ learning rate) by PR-AUC in forward-chaining cross-validation on the training block (three consecutive time folds, each preceded by an $H$-hour gap), which also selects the model for each horizon. The ranking score is the log-odds; for LightGBM it is the raw margin, because its probabilities saturate in double precision (below $10^{-6}$ for 98\% of hours) and would tie most machines. Planning uses $p\cdot C^{f}$ as expected failure cost, so scores are calibrated on validation with Platt scaling~\cite{platt1999}. Isotonic regression~\cite{zadrozny2002} is at most 0.0003 better in Brier score (cross-fit on the two validation months), but as a step function it set $p=0$ for up to 98\% of test hours, leaving machines tied in the plan; Platt keeps the model's ranking and, with two parameters, overfits less when positives are few~\cite{niculescu2005}. $p_{24}\le p_{48}\le p_{72}$ is then enforced by a cumulative maximum. To name the part to replace, the chosen model is also fitted per component with its own grid search (4 components $\times$ 3 horizons, multi-label since failures can coincide). Two rules without learning serve as reference, with thresholds set on validation: R1 counts the errors in the last 24~h and R2 only checks whether there was any. Metrics are PR-AUC (positives are rare), precision, recall and F1 at the F1-optimal validation threshold, and Brier score; per failure event, the share detected and the median lead of the first alert. SHAP (TreeExplainer) explains the chosen models on 1\,000 balanced test hours.
 
 \section{Maintenance Planning Model}
 \label{sec:planning}
@@ -144,21 +144,24 @@ $H$ & Model & PR-AUC & Precision & Recall & F1 & Brier & Lead (h) \\
      & RF         & 0.999 & 0.98 & 1.00 & 0.99 & 0.000 & 24 \\
      & LightGBM$\star$ & 1.000 & 0.99 & 1.00 & 0.99 & 0.000 & 24 \\
      & R1 (errors) & 0.463 & 0.74 & 0.46 & 0.56 & -- & 24 \\
+     & R2 (any error) & 0.205 & 0.20 & 1.00 & 0.34 & -- & 24 \\
 \midrule
 48 h & LR         & 0.586 & 0.54 & 0.60 & 0.57 & 0.022 & 33 \\
      & RF         & 0.945 & 0.87 & 0.88 & 0.87 & 0.007 & 45 \\
      & LightGBM$\star$ & 0.958 & 0.89 & 0.87 & 0.88 & 0.006 & 45 \\
      & R1 (errors) & 0.264 & 0.74 & 0.24 & 0.36 & -- & 24 \\
+     & R2 (any error) & 0.133 & 0.22 & 0.54 & 0.31 & -- & 24 \\
 \midrule
 72 h & LR         & 0.441 & 0.45 & 0.43 & 0.44 & 0.039 & 33 \\
      & RF$\star$  & 0.818 & 0.78 & 0.66 & 0.72 & 0.021 & 45 \\
      & LightGBM   & 0.795 & 0.65 & 0.74 & 0.69 & 0.022 & 58 \\
      & R1 (errors) & 0.207 & 0.23 & 0.38 & 0.29 & -- & 24 \\
+     & R2 (any error) & 0.121 & 0.23 & 0.38 & 0.29 & -- & 24 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The near-perfect results at 24~h deserve caution. In this synthetic dataset, 743 of the 761 failures are preceded by an error exactly 24~h earlier, and the error type matches the failing component (error1 with comp1, error2 and error3 with comp2, error4 with comp3, error5 with comp4). Yet the error rule R1 alone reaches only 0.46 PR-AUC, so the models add much more than the artefact.
+The near-perfect results at 24~h deserve caution. In this synthetic dataset, 743 of the 761 failures are preceded by an error exactly 24~h earlier, and the error type matches the failing component (error1 with comp1, error2 and error3 with comp2, error4 with comp3, error5 with comp4). The rules show how far this artefact goes. R2, which alerts whenever an error was logged in the last 24~h, raises an alert before every test failure, but always only 24~h ahead and with four false alerts per true one (precision 0.20); counting errors (R1) reaches only 0.46 PR-AUC. The models add much more than the artefact: they tell which errors lead to a failure and, at 48~h, warn a median of 45~h ahead.
 
 Table~\ref{tab:ablation} compares input scenarios (LightGBM, same pipeline). At 24~h errors dominate: error features alone reach 0.80 and sensors alone 0.27. Removing past failures and replacements leaves 24~h unchanged, which also rules out leakage from corrective maintenance records. At 48 and 72~h the sensor windows ($-0.06$/$-0.11$) and the time since replacement ($-0.04$/$-0.05$) carry the prediction, while sensor extremes, past failures and machine data are redundant. Feature by feature, permutation importance on validation finds 7 features that never help (e.g.\ \texttt{failure\_8h}, \texttt{*\_range\_8h}); without them, or with only the 20 most important, the result is the same.
 
